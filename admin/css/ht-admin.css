@@ -1,0 +1,299 @@
+/* Handball Turnierplaner – Admin Styles v1.1 */
+
+.ht-wrap { max-width: 1200px; }
+
+/* ---- Tabs ---- */
+.ht-tabs { margin-bottom: 0; }
+
+/* ---- Tables ---- */
+.ht-table { margin-top: 12px; }
+
+/* ---- Mode badge ---- */
+.ht-mode-badge {
+    font-size: 11px;
+    font-weight: normal;
+    background: #e5f0fb;
+    color: #2271b1;
+    border: 1px solid #c5d9f0;
+    border-radius: 12px;
+    padding: 2px 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.ht-mode-badge.ht-mode-ko       { background: #fce8e8; color: #b32d2e; border-color: #f5c6c6; }
+.ht-mode-badge.ht-mode-group_ko { background: #e8f5e8; color: #2e6b2e; border-color: #c0dfc0; }
+
+/* ---- Group cards ---- */
+.ht-group-card {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+.ht-group-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ht-group-card-header strong { font-size: 1.05em; }
+.ht-group-card-header small { color: #666; }
+
+/* Checkbox list */
+.ht-checkbox-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+}
+.ht-checkbox-list label {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+}
+.ht-checkbox-list label:hover { border-color: #2271b1; }
+.ht-checkbox-list input { margin-right: 4px; vertical-align: middle; }
+
+/* Schedule generation bar */
+.ht-schedule-gen {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 6px;
+    padding: 8px 10px;
+    background: #eef5fb;
+    border-radius: 3px;
+    border: 1px solid #d0e3f3;
+}
+.ht-gen-label { font-size: 12px; font-weight: 600; color: #444; }
+.ht-gen-team-count { font-weight: normal; color: #2271b1; }
+.ht-schedule-outdated { margin: 6px 0 8px !important; }
+.ht-schedule-gen input[type=date],
+.ht-schedule-gen input[type=time] { padding: 3px 6px; font-size: 13px; }
+.ht-gen-result { font-size: 13px; font-style: italic; margin-left: 4px; }
+
+/* Add group inline form */
+.ht-inline-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+}
+.ht-inline-form input { flex: 1; max-width: 320px; }
+
+/* ---- Schedule header with AC name + clear button ---- */
+.ht-schedule-ac-block { margin-bottom: 28px; }
+.ht-schedule-ac-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.ht-schedule-ac-header h3 { margin: 0; }
+.ht-schedule-ac-header small { font-weight: normal; color: #666; margin-left: 6px; }
+
+/* Danger buttons (delete) */
+.ht-danger-btn { color: #b32d2e !important; border-color: #d9534f !important; }
+.ht-danger-btn:hover { background: #fde8e8 !important; border-color: #b32d2e !important; }
+
+/* ---- Collision highlighting ---- */
+.ht-has-collision td { background: #fff0f0 !important; }
+.ht-has-collision:hover td { background: #ffe0e0 !important; }
+.ht-collision-icon { color: #c0392b; margin-left: 4px; font-size: 13px; cursor: help; }
+.ht-collision-notice strong { color: #c0392b; }
+.ht-collision-badge {
+    display: inline-block;
+    background: #fde8e8;
+    color: #b32d2e;
+    border: 1px solid #f5c6c6;
+    border-radius: 3px;
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ---- Schedule inline editing ---- */
+.ht-schedule-edit-table td { padding: 6px 8px; vertical-align: middle; }
+.ht-schedule-edit-table .ht-editing td { background: #fffbec !important; }
+.ht-schedule-edit-table .ht-row-finished td { background: #f0fff0; }
+
+.ht-edit-mode { white-space: nowrap; }
+.ht-cascade-label {
+    font-size: 11px;
+    cursor: pointer;
+    margin: 0 4px;
+    white-space: nowrap;
+}
+.ht-cascade-label input { margin-right: 2px; vertical-align: middle; }
+
+.ht-e-field { font-size: 12px !important; }
+.ht-save-status { font-size: 13px; font-weight: 600; margin-left: 4px; }
+.ht-tbd { color: #aaa; font-style: italic; }
+.ht-pending { color: #bbb; }
+
+/* ---- Results table ---- */
+.ht-results-table .ht-score-col { text-align: center; white-space: nowrap; }
+.ht-score-input {
+    width: 52px !important;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 3px 4px;
+}
+.ht-score-sep { font-weight: 700; margin: 0 2px; }
+.ht-results-table .ht-finished td { background: #f0fff0; }
+
+/* ---- Logo uploader ---- */
+.ht-logo-uploader { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#ht-team-logo-preview {
+    max-width: 60px;
+    max-height: 60px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    display: none;
+}
+.ht-no-logo { color: #aaa; }
+
+/* ---- Shortcode box ---- */
+.ht-shortcode-box {
+    background: #f6f7f7;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 2.2;
+}
+.ht-shortcode-box code {
+    cursor: pointer;
+    background: #ececec;
+    border-radius: 2px;
+    padding: 1px 5px;
+    font-size: 12px;
+}
+.ht-shortcode-box code:hover { background: #d0e3f5; }
+
+/* ---- Tournament-wide planning panel (v1.3) ---- */
+.ht-plan-panel {
+    background: #eef5fb;
+    border: 1px solid #c5d9f0;
+    border-left: 4px solid #2271b1;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 12px 0 18px;
+}
+.ht-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.ht-plan-head strong { font-size: 1.05em; }
+.ht-plan-sub { font-size: 12px; color: #50575e; }
+.ht-plan-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+.ht-plan-opt { font-size: 13px; user-select: none; cursor: pointer; }
+.ht-plan-opt input { margin-right: 4px; vertical-align: middle; }
+.ht-plan-status { font-size: 13px; font-weight: 600; }
+
+.ht-plan-report {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #d5dee7;
+    border-radius: 3px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+.ht-plan-line { margin: 4px 0; font-size: 13px; line-height: 1.5; }
+.ht-plan-warn { color: #8a5a00; }
+.ht-plan-bad  { color: #b32d2e; }
+
+/* Venue / age-category time window inputs */
+.ht-tab-content input[type=time] { padding: 2px 6px; }
+
+/* ---- Phase-specific hall assignment (v1.4) ---- */
+.ht-phase-venue-row { margin-bottom: 12px; }
+.ht-phase-venue-row:last-of-type { margin-bottom: 6px; }
+.ht-phase-venue-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #50575e;
+    margin-bottom: 2px;
+}
+.ht-phase-venue-row .ht-checkbox-list { margin: 2px 0 2px; }
+.ht-phase-venue-row .description { margin: 0; }
+.ht-phase-hint { color: #2271b1; }
+
+/* Stored planning report (survives the reload after generating) */
+.ht-plan-report-stored { display: block; background: #fffbf2; border-color: #e8ce95; }
+
+/* ---- Ergebnisdienst (v1.8) ---- */
+.ht-svc-pagepick { margin: 10px 0 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ht-token-url { width: 100%; max-width: 340px; font-family: monospace; font-size: 12px; }
+.ht-token-off td { opacity: .6; }
+.ht-token-badge {
+    display: inline-block; background: #fde8e8; color: #b32d2e;
+    border: 1px solid #f5c6c6; border-radius: 3px; padding: 0 6px; font-size: 11px;
+}
+.ht-aushang {
+    border: 2px solid #16202e; border-radius: 6px; padding: 24px 28px;
+    margin: 18px 0 0; max-width: 620px; background: #fff;
+}
+.ht-aushang h2 { margin: 0; font-size: 26px; }
+.ht-aushang-scope { margin: 2px 0 16px; font-weight: 600; color: #2271b1; }
+.ht-aushang-steps { margin: 0 0 10px 20px; font-size: 15px; line-height: 1.7; }
+.ht-aushang-url {
+    font-family: monospace; font-size: 17px; font-weight: 700; word-break: break-all;
+    background: #f3f6fa; border: 1px solid #d8dee8; border-radius: 4px; padding: 12px 14px; margin: 0 0 12px;
+}
+.ht-aushang-pin { font-size: 18px; margin: 0 0 12px; }
+.ht-aushang-foot { font-size: 13px; color: #5a6678; margin: 14px 0 0; }
+.ht-aushang-qr {
+    margin: 16px 0 0; height: 150px; border: 2px dashed #b6c0ce; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; color: #8a94a4; font-size: 13px;
+}
+@media print {
+    .ht-aushang { border-width: 3px; page-break-inside: avoid; }
+    #adminmenumain, #wpadminbar, #wpfooter, .ht-tabs, .form-table,
+    .wp-list-table, h2, h3, .description, .notice, .ht-svc-pagepick { display: none !important; }
+    .ht-aushang, .ht-aushang * { display: revert !important; }
+}
+
+/* --- Schiedsrichter ------------------------------------------------------ */
+.ht-inline-check { display: inline-block; margin: 0 14px 4px 0; white-space: nowrap; }
+.ht-avail-table td { padding: 2px 10px 2px 0; vertical-align: middle; }
+.ht-avail-table input[type="time"] { width: 105px; }
+.ht-d-ref { font-size: 12px; }
+
+/* --- Sicherung ----------------------------------------------------------- */
+.ht-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 8px 32px;
+    max-width: 980px;
+}
+.ht-list { margin: 4px 0 0 18px; list-style: disc; }
+.ht-list li { margin-bottom: 5px; }
+
+/* --- Aktionen je Altersklasse im Spielplan ------------------------------- */
+.ht-ac-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ht-ac-actions form { margin: 0; }
+.ht-replan-status { font-size: 12px; font-weight: 600; }
+
+/* --- Ueberarbeitungs-Hinweis --------------------------------------------- */
+.ht-revision-panel {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid #dcdcde;
+    border-left: 4px solid #dcdcde;
+    background: #fff;
+}
+.ht-revision-panel.is-active { border-left-color: #d63638; background: #fcf0f1; }
+.ht-revision-panel form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.ht-revision-panel .description { flex-basis: 100%; margin: 2px 0 0; }
+.ht-revision-toggle { white-space: nowrap; }

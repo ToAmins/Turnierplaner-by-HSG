@@ -1,0 +1,2224 @@
+<title>Turnierplaner Handbuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+
+<style>
+  /* ---------------------------------------------------------------
+     Tokens — light is the base; dark redefines tokens only.
+     --------------------------------------------------------------- */
+  :root {
+    --ground:      #F7F8FA;
+    --surface:     #FFFFFF;
+    --surface-alt: #EFF2F6;
+    --ink:         #10151F;
+    --ink-soft:    #4C566B;
+    --ink-faint:   #7A869C;
+    --line:        #E2E6ED;
+    --line-strong: #C9D1DE;
+    --accent:      #10457E;
+    --accent-soft: #E8EFF8;
+    --accent-line: #B9CFE6;
+    --signal:      #B4791A;
+    --signal-soft: #FBF2E0;
+    --signal-line: #E8CE95;
+    --good:        #1F7A4D;
+    --good-soft:   #E6F3EC;
+    --good-line:   #A9D4BE;
+    --bad:         #A82920;
+    --bad-soft:    #FBEAE8;
+    --bad-line:    #EBB9B3;
+    --shadow:      0 1px 2px rgba(16, 21, 31, .05), 0 8px 24px -12px rgba(16, 21, 31, .12);
+
+    --f-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --f-body:    'IBM Plex Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --f-mono:    'IBM Plex Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+
+    --measure: 68ch;
+    --rail: 268px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0E1117;
+      --surface:     #161B24;
+      --surface-alt: #1D2430;
+      --ink:         #E6EAF2;
+      --ink-soft:    #A3AEC2;
+      --ink-faint:   #78849A;
+      --line:        #262E3B;
+      --line-strong: #364154;
+      --accent:      #6BA8E8;
+      --accent-soft: #16283D;
+      --accent-line: #2C4763;
+      --signal:      #E0A544;
+      --signal-soft: #2E2415;
+      --signal-line: #5A4520;
+      --good:        #5FC28D;
+      --good-soft:   #14271D;
+      --good-line:   #2A4A38;
+      --bad:         #EE8079;
+      --bad-soft:    #2C1614;
+      --bad-line:    #522B27;
+      --shadow:      0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -12px rgba(0, 0, 0, .6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0E1117;
+    --surface:     #161B24;
+    --surface-alt: #1D2430;
+    --ink:         #E6EAF2;
+    --ink-soft:    #A3AEC2;
+    --ink-faint:   #78849A;
+    --line:        #262E3B;
+    --line-strong: #364154;
+    --accent:      #6BA8E8;
+    --accent-soft: #16283D;
+    --accent-line: #2C4763;
+    --signal:      #E0A544;
+    --signal-soft: #2E2415;
+    --signal-line: #5A4520;
+    --good:        #5FC28D;
+    --good-soft:   #14271D;
+    --good-line:   #2A4A38;
+    --bad:         #EE8079;
+    --bad-soft:    #2C1614;
+    --bad-line:    #522B27;
+    --shadow:      0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+
+  /* ---------------------------------------------------------------
+     Base
+     --------------------------------------------------------------- */
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  /* ---------------------------------------------------------------
+     Masthead
+     --------------------------------------------------------------- */
+  .masthead {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .masthead-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--signal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    max-width: 180px;
+  }
+  .masthead h1 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    line-height: 1.04;
+    letter-spacing: -.026em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1.06rem;
+    color: var(--ink-soft);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .tag {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    padding: 3px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    color: var(--ink-soft);
+    background: var(--ground);
+  }
+  .tag.is-accent { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+
+  /* ---------------------------------------------------------------
+     Shell
+     --------------------------------------------------------------- */
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  /* ---- Rail nav ---- */
+  .rail {
+    position: sticky;
+    top: 24px;
+    padding: 32px 0 0;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+  .rail-title {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 12px;
+    padding-left: 14px;
+  }
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    counter-reset: nav;
+  }
+  .rail a {
+    counter-increment: nav;
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 8px;
+    padding: 6px 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 3px 3px 0;
+  }
+  .rail a::before {
+    content: counter(nav);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    padding-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rail a:hover { background: var(--surface-alt); color: var(--ink); }
+  .rail a.is-current {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  .rail a.is-current::before { color: var(--accent); }
+
+  .rail-mobile { display: none; }
+
+  /* ---- Content ---- */
+  .content { padding-top: 32px; min-width: 0; }
+
+  section { scroll-margin-top: 24px; }
+  section + section { margin-top: 60px; }
+
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 1.72rem;
+    line-height: 1.15;
+    letter-spacing: -.018em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: baseline;
+  }
+  h2 .num {
+    font-family: var(--f-mono);
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--signal);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-rule {
+    height: 2px;
+    background: var(--ink);
+    margin: 0 0 26px;
+    opacity: .12;
+  }
+
+  h3 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 1.14rem;
+    letter-spacing: -.006em;
+    margin: 34px 0 10px;
+    text-wrap: balance;
+  }
+  h4 {
+    font-family: var(--f-body);
+    font-weight: 600;
+    font-size: .96rem;
+    margin: 22px 0 6px;
+  }
+
+  p, ul, ol { max-width: var(--measure); }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  li::marker { color: var(--ink-faint); }
+  strong { font-weight: 600; }
+
+  code, .sc, kbd {
+    font-family: var(--f-mono);
+    font-size: .86em;
+  }
+  code, .sc {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .sc { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+  kbd {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--ink-soft);
+  }
+
+  /* ---- Tables ---- */
+  .scroll { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.2px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 500;
+    background: var(--surface-alt);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td code, td .sc { white-space: nowrap; }
+  .num-col { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .field { font-family: var(--f-mono); font-size: 13px; color: var(--ink); white-space: nowrap; }
+
+  /* ---- Callouts ---- */
+  .note {
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--ink-faint);
+    background: var(--surface);
+    border-radius: 0 5px 5px 0;
+    padding: 13px 17px;
+    margin: 0 0 18px;
+    max-width: var(--measure);
+  }
+  .note > :last-child { margin-bottom: 0; }
+  .note-label {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ink-faint);
+  }
+  .note.tip    { border-left-color: var(--good);   background: var(--good-soft);   border-color: var(--good-line); }
+  .note.tip .note-label { color: var(--good); }
+  .note.warn   { border-left-color: var(--signal); background: var(--signal-soft); border-color: var(--signal-line); }
+  .note.warn .note-label { color: var(--signal); }
+  .note.danger { border-left-color: var(--bad);    background: var(--bad-soft);    border-color: var(--bad-line); }
+  .note.danger .note-label { color: var(--bad); }
+  .note.info   { border-left-color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+  .note.info .note-label { color: var(--accent); }
+
+  /* ---- Steps ---- */
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+    margin: 0 0 20px;
+    max-width: var(--measure);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 20px 46px;
+    margin: 0;
+    border-left: 1px solid var(--line-strong);
+    margin-left: 15px;
+  }
+  .steps li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: -15px;
+    top: -2px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-theme="dark"] .steps li::before { color: #0E1117; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .steps li::before { color: #0E1117; }
+  }
+  .steps h4 { margin-top: 2px; }
+  .steps > li > :last-child { margin-bottom: 0; }
+
+  /* ---- Formula ---- */
+  .formula {
+    font-family: var(--f-mono);
+    font-size: 14px;
+    line-height: 1.9;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 16px 20px;
+    margin: 0 0 18px;
+    max-width: var(--measure);
+    overflow-x: auto;
+  }
+  .formula .op { color: var(--signal); }
+  .formula .res { color: var(--accent); font-weight: 500; }
+  .formula .cmt { color: var(--ink-faint); }
+
+  /* ---- Definition grid ---- */
+  .defs { display: grid; gap: 0; margin: 0 0 18px; max-width: var(--measure); }
+  .defs > div {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 18px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .defs > div:first-child { border-top: 1px solid var(--line); }
+  .defs dt { font-family: var(--f-mono); font-size: 13px; color: var(--ink); }
+  .defs dd { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+  .defs dd > :last-child { margin-bottom: 0; }
+
+  /* ---- Model diagram ---- */
+  .model {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 20px;
+    margin: 0 0 18px;
+    overflow-x: auto;
+    font-family: var(--f-mono);
+    font-size: 13px;
+    line-height: 2;
+    color: var(--ink-soft);
+    white-space: pre;
+  }
+  .model b { color: var(--accent); font-weight: 500; }
+  .model i { color: var(--signal); font-style: normal; }
+
+  /* ---- Footer ---- */
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 72px;
+    padding-top: 22px;
+    font-size: 13.5px;
+    color: var(--ink-faint);
+    max-width: var(--measure);
+  }
+
+  /* ---------------------------------------------------------------
+     Responsive
+     --------------------------------------------------------------- */
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; gap: 0; padding: 0 20px 72px; }
+    .rail { display: none; }
+    .rail-mobile {
+      display: block;
+      margin: 24px 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface);
+    }
+    .rail-mobile summary {
+      cursor: pointer;
+      padding: 11px 16px;
+      font-family: var(--f-mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .rail-mobile ol {
+      list-style: none;
+      counter-reset: nav;
+      margin: 0;
+      padding: 0 10px 10px;
+      max-width: none;
+    }
+    .rail-mobile a {
+      counter-increment: nav;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      padding: 6px 8px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .rail-mobile a::before {
+      content: counter(nav);
+      font-family: var(--f-mono);
+      font-size: 11px;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+    .masthead-inner { padding: 30px 20px 26px; }
+    .content { padding-top: 8px; }
+    .defs > div { grid-template-columns: 1fr; gap: 2px; }
+    h2 { font-size: 1.5rem; }
+  }
+
+  /* ---------------------------------------------------------------
+     Print — cover, table of contents, then one chapter per page.
+     Margins and page numbers come from the PDF renderer, so @page
+     carries no margin of its own.
+     --------------------------------------------------------------- */
+  @media print {
+    :root {
+      --ground:      #FFFFFF;
+      --surface:     #FFFFFF;
+      --surface-alt: #F1F4F8;
+      --ink:         #10151F;
+      --ink-soft:    #3D4657;
+      --ink-faint:   #6B7789;
+      --line:        #D8DEE8;
+      --line-strong: #B6C0CE;
+      --accent:      #0E3D71;
+      --accent-soft: #EDF3FA;
+      --accent-line: #B9CFE6;
+      --signal:      #96620F;
+      --signal-soft: #FBF4E4;
+      --signal-line: #E3C88E;
+      --good:        #1A6B43;
+      --good-soft:   #EAF4EE;
+      --good-line:   #A9D4BE;
+      --bad:         #97241C;
+      --bad-soft:    #FBECEA;
+      --bad-line:    #EBB9B3;
+      --shadow:      none;
+      --measure:     none;
+    }
+
+    body {
+      font-size: 9.8pt;
+      line-height: 1.45;
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Cover */
+    .masthead { border-bottom: 0; break-after: page; }
+    .masthead-inner { padding: 58mm 0 0; max-width: none; }
+    .masthead h1 { font-size: 34pt; }
+    .lede { font-size: 12pt; max-width: 46em; }
+    .eyebrow::after { max-width: 60mm; }
+
+    /* Rail becomes a printed table of contents */
+    .shell { display: block; max-width: none; padding: 0; }
+    .rail {
+      position: static;
+      display: block;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+      break-after: page;
+    }
+    .rail-title { font-size: 9pt; margin-bottom: 10mm; padding-left: 0; }
+    .rail ol { gap: 0; }
+    .rail a {
+      font-size: 11.5pt;
+      padding: 3.2mm 0;
+      grid-template-columns: 12mm 1fr;
+      border-left: 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 0;
+    }
+    .rail a::before { font-size: 9pt; padding-top: 2px; }
+    .rail-mobile { display: none; }
+
+    /* Chapters */
+    .content { padding-top: 0; }
+    section { break-before: page; }
+    section + section { margin-top: 0; }
+    h2 { font-size: 18pt; }
+    h2 .num { font-size: 9.5pt; }
+    h3 { font-size: 11.8pt; margin-top: 5.5mm; margin-bottom: 2mm; }
+    h4 { font-size: 10pt; margin-top: 4mm; }
+    .section-rule { margin-bottom: 5mm; }
+    p, ul, ol { margin-bottom: 2.6mm; }
+    .note { padding: 3mm 4.5mm; margin-bottom: 4mm; }
+    .formula { padding: 3.5mm 5mm; margin-bottom: 4mm; line-height: 1.7; }
+    .scroll, .model { margin-bottom: 4mm; }
+    .model { padding: 4mm 5mm; line-height: 1.75; }
+    .steps li { padding-bottom: 3.5mm; }
+    .defs > div { padding: 2mm 0; }
+    th, td { padding: 2mm 3mm; }
+
+    /* Keep blocks intact and headings attached to their text */
+    h2, h3, h4 { break-after: avoid; }
+    .note, .formula, .model, .steps li, .defs > div, tr, img { break-inside: avoid; }
+    .scroll { overflow: visible; break-inside: auto; }
+    table { font-size: 9.6pt; }
+    thead { display: table-header-group; }
+    p, ul, ol { orphans: 3; widows: 3; }
+
+    a { color: var(--accent); text-decoration: none; }
+    footer { margin-top: 12mm; }
+  }
+</style>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow">Benutzerhandbuch</div>
+    <h1>Handball Turnierplaner</h1>
+    <p class="lede">
+      Vollständige Anleitung zur Einrichtung und Durchführung eines Turniers &ndash; von den
+      Grunddaten über Hallen&shy;zuweisung und Endrunden bis zur Ausgabe auf der Website.
+    </p>
+    <div class="meta">
+      <span class="tag is-accent">Version 1.8.0</span>
+      <span class="tag">WordPress&#8209;Plugin</span>
+      <span class="tag">Menüpunkt: Turnierplaner</span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <nav class="rail" aria-label="Kapitel">
+    <p class="rail-title">Inhalt</p>
+    <ol>
+      <li><a href="#grundlagen">Grundlagen &amp; Datenmodell</a></li>
+      <li><a href="#schnellstart">Schnellstart</a></li>
+      <li><a href="#grunddaten">Reiter: Grunddaten</a></li>
+      <li><a href="#altersklassen">Reiter: Altersklassen</a></li>
+      <li><a href="#hallen">Reiter: Hallen</a></li>
+      <li><a href="#teams">Reiter: Teams</a></li>
+      <li><a href="#gruppen">Reiter: Gruppen</a></li>
+      <li><a href="#spielplan">Reiter: Spielplan</a></li>
+      <li><a href="#schiedsrichter">Reiter: Schiedsrichter</a></li>
+      <li><a href="#ergebnisse">Reiter: Ergebnisse</a></li>
+      <li><a href="#ergebnisdienst">Ergebnisdienst am Turniertag</a></li>
+      <li><a href="#sicherung">Sicherung &amp; Wiederherstellung</a></li>
+      <li><a href="#gesamtplan">Gesamtspielplan generieren</a></li>
+      <li><a href="#hallenwahl">Hallenzuweisung &amp; Vorrang</a></li>
+      <li><a href="#zeitraster">Zeitraster, Takt &amp; Pausen</a></li>
+      <li><a href="#ko">Endrunden &amp; Platzierungsspiele</a></li>
+      <li><a href="#tabelle">Tabellen&shy;berechnung</a></li>
+      <li><a href="#kollisionen">Terminkollisionen</a></li>
+      <li><a href="#frontend">Ausgabe auf der Website</a></li>
+      <li><a href="#probleme">Typische Probleme</a></li>
+      <li><a href="#grenzen">Grenzen des Plugins</a></li>
+    </ol>
+  </nav>
+
+  <main class="content">
+
+    <details class="rail-mobile">
+      <summary>Inhalt</summary>
+      <ol>
+        <li><a href="#grundlagen">Grundlagen &amp; Datenmodell</a></li>
+        <li><a href="#schnellstart">Schnellstart</a></li>
+        <li><a href="#grunddaten">Reiter: Grunddaten</a></li>
+        <li><a href="#altersklassen">Reiter: Altersklassen</a></li>
+        <li><a href="#hallen">Reiter: Hallen</a></li>
+        <li><a href="#teams">Reiter: Teams</a></li>
+        <li><a href="#gruppen">Reiter: Gruppen</a></li>
+        <li><a href="#spielplan">Reiter: Spielplan</a></li>
+        <li><a href="#schiedsrichter">Reiter: Schiedsrichter</a></li>
+        <li><a href="#ergebnisse">Reiter: Ergebnisse</a></li>
+        <li><a href="#ergebnisdienst">Ergebnisdienst am Turniertag</a></li>
+        <li><a href="#sicherung">Sicherung &amp; Wiederherstellung</a></li>
+        <li><a href="#gesamtplan">Gesamtspielplan generieren</a></li>
+        <li><a href="#hallenwahl">Hallenzuweisung &amp; Vorrang</a></li>
+        <li><a href="#zeitraster">Zeitraster, Takt &amp; Pausen</a></li>
+        <li><a href="#ko">Endrunden &amp; Platzierungsspiele</a></li>
+        <li><a href="#tabelle">Tabellenberechnung</a></li>
+        <li><a href="#kollisionen">Terminkollisionen</a></li>
+        <li><a href="#frontend">Ausgabe auf der Website</a></li>
+        <li><a href="#probleme">Typische Probleme</a></li>
+        <li><a href="#grenzen">Grenzen des Plugins</a></li>
+      </ol>
+    </details>
+
+    <!-- ============================================ 1 -->
+    <section id="grundlagen">
+      <h2><span class="num">01</span> Grundlagen &amp; Datenmodell</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Der Turnierplaner verwaltet beliebig viele Turniere. Innerhalb eines Turniers hängt alles an
+        der <strong>Altersklasse</strong> &ndash; sie bestimmt Spielmodus, Spielzeiten, Pausen,
+        Zeitfenster, erlaubte Hallen und die Zuordnung von Teams und Gruppen.
+      </p>
+
+      <div class="model"><b>Turnier</b>  <i>Datum, Turnierzeit, Umstellungspause (Vorgabe)</i>
+│
+├─ <b>Halle</b>            <i>eigene Öffnungszeit, gilt turnierweit</i>
+│
+└─ <b>Altersklasse</b>     <i>Modus, Spielzeit, Pausen, Zeitfenster, Spieltag, Hallen</i>
+   │
+   ├─ <b>Team</b>          <i>gehört zu genau einer Altersklasse</i>
+   │
+   ├─ <b>Gruppe</b>        <i>„Gruppe A“ wird automatisch angelegt</i>
+   │  │
+   │  ├─ zugewiesene Teams  <i>per Checkbox</i>
+   │  │
+   │  └─ <b>Spiele</b>      <i>generiert oder manuell angelegt</i>
+   │     │
+   │     └─ <b>Ergebnis</b> <i>→ Tabelle, → Endrunde</i>
+   │
+   ├─ <b>Endrunde</b>      <i>Platz 7, Platz 5, Platz 3, Finale – ohne Gruppenzuordnung</i>
+   │
+   └─ <b>Schiedsrichter</b> <i>je Person: Altersklassen, Verfügbarkeit, fester Partner</i></div>
+
+      <h3>Was daraus folgt</h3>
+      <ul>
+        <li><strong>Teams sind nicht altersklassen&shy;übergreifend.</strong> Ein Verein mit A- und
+          B-Jugend wird zweimal angelegt &ndash; einmal pro Altersklasse.</li>
+        <li><strong>Hallen gehören dem Turnier</strong>, die Nutzungsrechte der Altersklasse. Deshalb
+          kann der Planer altersklassen&shy;übergreifend kollisionsfrei belegen.</li>
+        <li><strong>Nur Gruppenspiele zählen für die Tabelle.</strong> Endrundenspiele und manuell
+          angelegte Spiele haben bewusst keine Gruppen&shy;zuordnung.</li>
+        <li><strong>Spielnummern laufen turnierweit und chronologisch durch</strong>: Spiel&nbsp;1
+          ist das erste des Turniers, Spiel&nbsp;2 das nächste. Werfen zwei Spiele gleichzeitig an,
+          kommt die Altersklasse mit der kleineren Anzeigereihenfolge zuerst.</li>
+        <li><strong>Hallen werden nur innerhalb desselben Tages geprüft.</strong> Zwei Altersklassen an
+          verschiedenen Spieltagen konkurrieren nicht um dieselbe Halle.</li>
+      </ul>
+
+      <h3>Wo Sie das Plugin finden</h3>
+      <p>
+        Im WordPress-Backend links unter <strong>Turnierplaner</strong>. <strong>Turniere</strong>
+        listet alle Turniere, <strong>Neu erstellen</strong> legt eines an. Ein Klick auf den
+        Turniernamen öffnet die Bearbeitung mit zehn Reitern (Kapitel 3 bis 12).
+      </p>
+    </section>
+
+    <!-- ============================================ 2 -->
+    <section id="schnellstart">
+      <h2><span class="num">02</span> Schnellstart</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Die Reihenfolge ist nicht beliebig: Teams brauchen eine Altersklasse, der Spielplan braucht
+        zugewiesene Teams.
+      </p>
+
+      <ol class="steps">
+        <li><h4>Turnier anlegen</h4>
+          <p>Menü <strong>Turnierplaner → Neu erstellen</strong>. Name, Datum, Turnierbeginn und
+            Umstellungspause eintragen und speichern. Erst danach erscheinen die weiteren Reiter.</p></li>
+        <li><h4>Hallen anlegen</h4>
+          <p>Jede <em>parallel bespielte Fläche</em> als eigene Halle, bei Bedarf mit eigener
+            Öffnungszeit. Zwei Felder in einer Dreifachhalle sind zwei Hallen.</p></li>
+        <li><h4>Altersklassen anlegen</h4>
+          <p>Modus, Spielzeit, Pausen, erlaubte Hallen und Zeitfenster festlegen. Mit jeder neuen
+            Altersklasse entsteht automatisch eine <em>Gruppe A</em>.</p></li>
+        <li><h4>Teams anlegen</h4>
+          <p>Jedes Team einer Altersklasse zuordnen, optional ein Logo wählen.</p></li>
+        <li><h4>Teams den Gruppen zuweisen</h4>
+          <p>Im Reiter <strong>Gruppen</strong> anhaken und <strong>Teams zuweisen speichern</strong>
+            klicken. Dieser Klick wird gerne übersehen.</p></li>
+        <li><h4>Gesamtspielplan generieren</h4>
+          <p>Im Reiter <strong>Spielplan</strong> auf <strong>Gesamtspielplan generieren</strong>.
+            Details in <a href="#gesamtplan">Kapitel&nbsp;13</a>.</p></li>
+        <li><h4>Bericht lesen und anpassen</h4>
+          <p>Der Bericht unter dem Knopf nennt jedes Problem beim Namen und bleibt stehen, bis Sie ihn
+            ausblenden. Einzelne Zeilen justieren Sie im Spielplan nach.</p></li>
+        <li><h4>Schiedsrichter zuweisen</h4>
+          <p>Im Reiter <strong>Schiedsrichter</strong> Personen anlegen, Altersklassen freigeben und
+            zuweisen lassen &ndash; erst wenn der Spielplan steht.</p></li>
+        <li><h4>Sichern</h4>
+          <p>Steht der Plan, im Reiter <strong>Sicherung</strong> einmal herunterladen &ndash;
+            <a href="#sicherung">Kapitel 12</a>.</p></li>
+        <li><h4>Shortcode einbauen</h4>
+          <p>Im Reiter <strong>Grunddaten</strong> steht der passende Shortcode zum Kopieren.</p></li>
+        <li><h4>Ergebnisdienst vorbereiten</h4>
+          <p>Damit am Turniertag niemand im WordPress-Backend arbeiten muss: Seite mit dem Shortcode
+            anlegen, je Halle einen Link erzeugen, Aushang drucken &ndash;
+            <a href="#ergebnisdienst">Kapitel&nbsp;11</a>.</p></li>
+        <li><h4>Am Turniertag: Ergebnisse eintragen</h4>
+          <p>Über den Ergebnis-Link am Kampfgericht oder im Reiter <strong>Ergebnisse</strong>.
+            Tabellen und Endrunde aktualisieren sich sofort.</p></li>
+      </ol>
+    </section>
+
+    <!-- ============================================ 3 -->
+    <section id="grunddaten">
+      <h2><span class="num">03</span> Reiter: Grunddaten</h2>
+      <div class="section-rule"></div>
+
+      <dl class="defs">
+        <div><dt>Turniername</dt><dd>Pflichtfeld. Überschrift im Frontend.</dd></div>
+        <div><dt>Beschreibung</dt><dd>Optionaler Einleitungstext für
+          <span class="sc">[ht_turnier]</span>.</dd></div>
+        <div><dt>Datum von / bis</dt><dd>Turnierzeitraum. Liegt der Spieltag einer Altersklasse
+          außerhalb, meldet der Planer das.</dd></div>
+        <div><dt>Beginn / Ende</dt><dd>Rahmen des Turniertags. Gilt für alle Altersklassen und Hallen
+          ohne eigenes Fenster.</dd></div>
+        <div><dt>Umstellungspause</dt><dd>Minuten zwischen zwei Spielen in derselben Halle.
+          <strong>Vorgabewert</strong> &ndash; einzelne Altersklassen dürfen ihn überschreiben, siehe
+          <a href="#zeitraster">Kapitel&nbsp;15</a>.</dd></div>
+        <div><dt>Wertung bei Punktgleichheit</dt>
+          <dd>Direkter Vergleich oder Tordifferenz zuerst &ndash; siehe
+            <a href="#tabelle">Kapitel 17</a>. Gilt für alle Altersklassen des Turniers.</dd></div>
+        <div><dt>Mindestpause Schiedsrichter</dt><dd>Pause zwischen zwei Einsätzen desselben Schiris.
+          Wird ab Stufe&nbsp;2 genutzt.</dd></div>
+        <div><dt>Status</dt><dd>Entwurf, Aktiv oder Abgeschlossen &ndash; organisatorische
+          Kennzeichnung.</dd></div>
+      </dl>
+
+      <div class="note info">
+        <span class="note-label">Gut zu wissen</span>
+        <p>Der Status filtert <strong>nicht</strong> die Frontend-Ausgabe. Zur Steuerung der
+          Sichtbarkeit nutzen Sie den Veröffentlichungs&shy;status der WordPress-Seite.</p>
+      </div>
+    </section>
+
+    <!-- ============================================ 4 -->
+    <section id="altersklassen">
+      <h2><span class="num">04</span> Reiter: Altersklassen</h2>
+      <div class="section-rule"></div>
+
+      <p>Der wichtigste Reiter: hier steht, <em>wie</em>, <em>wann</em> und <em>wo</em> gespielt wird.</p>
+
+      <h3>Die drei Modi</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Modus</th><th>Erzeugter Spielplan</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Gruppenphase</td>
+              <td>Jeder gegen jeden. Bei <em>n</em> Teams entstehen
+                <em>n &times; (n&nbsp;&minus;&nbsp;1) / 2</em> Spiele.</td></tr>
+            <tr><td class="field">KO-Runden</td>
+              <td>Ausscheidungsbaum über alle Runden, mit Platzhaltern für spätere Runden.</td></tr>
+            <tr><td class="field">Gruppenphase&nbsp;+&nbsp;KO</td>
+              <td>Gruppenphase <strong>und</strong> Endrunde aus den Gruppentabellen &ndash; siehe
+                <a href="#ko">Kapitel&nbsp;16</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Alle Felder</h3>
+      <dl class="defs">
+        <div><dt>Name</dt><dd>Pflichtfeld. Wird beim Shortcode-Filter
+          <span class="sc">altersklasse="…"</span> verwendet.</dd></div>
+        <div><dt>Modus</dt><dd>Siehe oben.</dd></div>
+        <div><dt>Endrunde</dt><dd>Nur bei „Gruppenphase + KO“: <em>Überkreuz-Halbfinale</em>,
+          <em>Direktes Finale</em> oder <em>Keine Endrunde</em>.</dd></div>
+        <div><dt>Platzierungsspiele</dt><dd>Drei Haken: <em>Spiel um Platz 3</em>,
+          <em>Spiel um Platz 5</em> und <em>Spiel um Platz 7</em>. Platz 5 und Platz 7 nur bei
+          „Gruppenphase + KO“.</dd></div>
+        <div><dt>Gemeinsame Siegerehrung</dt><dd>Legt die Endrunde mit anderen markierten
+          Altersklassen desselben Zeitfensters zusammen &ndash; siehe <a href="#ko">Kapitel&nbsp;16</a>.</dd></div>
+        <div><dt>Anwurfzeiten takten</dt><dd>Legt alle Anwürfe auf ein festes Raster, damit parallele
+          Felder gleichzeitig starten &ndash; siehe <a href="#zeitraster">Kapitel&nbsp;15</a>.</dd></div>
+        <div><dt>Anzahl Halbzeiten</dt><dd>1 oder 2.</dd></div>
+        <div><dt>Spielzeit pro Halbzeit</dt><dd>Minuten <em>je Halbzeit</em>, nicht gesamt.</dd></div>
+        <div><dt>Halbzeitpause</dt><dd>Bei einer Halbzeit auf 0 setzen.</dd></div>
+        <div><dt>Anzeigereihenfolge</dt><dd>Niedrigere Zahl zuerst.</dd></div>
+        <div><dt>Hallen</dt><dd>Mehrfachauswahl. <strong>Keine Auswahl = alle Hallen erlaubt.</strong>
+          Siehe <a href="#hallenwahl">Kapitel&nbsp;14</a>.</dd></div>
+        <div><dt>Hallen der Endrunde</dt><dd>Getrennte Zuweisung für <em>KO allgemein</em>,
+          <em>Finale</em>, <em>Platz 3</em>, <em>Platz 5</em> und <em>Platz 7</em>.</dd></div>
+        <div><dt>Zeitfenster</dt><dd>Von–bis. Leer = gesamte Turnierzeit.</dd></div>
+        <div><dt>Spieltag</dt><dd>Nur bei mehrtägigen Turnieren. Leer = erster Turniertag.</dd></div>
+        <div><dt>Umstellungspause</dt><dd>Überschreibt den Wert aus den Grunddaten.
+          <strong>Leer = global.</strong></dd></div>
+        <div><dt>Pausenwunsch je Team</dt><dd>Wunsch, keine Bedingung &ndash; siehe
+          <a href="#zeitraster">Kapitel 15</a>. 0 = aus.</dd></div>
+        <div><dt>Mindestpause je Team</dt><dd>Pause zwischen zwei eigenen Spielen einer Mannschaft.
+          Der Planer unterschreitet sie nie.</dd></div>
+        <div><dt>Schiedsrichter pro Spiel</dt><dd>0, 1 oder 2. Wird ab Stufe&nbsp;2 genutzt.</dd></div>
+      </dl>
+
+      <div class="note warn">
+        <span class="note-label">Achtung</span>
+        <p>Bei <strong>1 Halbzeit</strong> wird die Halbzeitpause trotzdem aufgeschlagen. Dort
+          <span class="field">0</span> eintragen, sonst läuft der Spielplan auseinander.</p>
+      </div>
+
+      <div class="note danger">
+        <span class="note-label">Unwiderruflich</span>
+        <p>Das Löschen einer Altersklasse entfernt <strong>alle</strong> ihre Teams, Gruppen und
+          Spiele &ndash; inklusive eingetragener Ergebnisse.</p>
+      </div>
+    </section>
+
+    <!-- ============================================ 5 -->
+    <section id="hallen">
+      <h2><span class="num">05</span> Reiter: Hallen</h2>
+      <div class="section-rule"></div>
+
+      <div class="note tip">
+        <span class="note-label">Wichtigste Regel</span>
+        <p>Jede <strong>parallel bespielte</strong> Fläche gehört als eigene Halle angelegt &ndash;
+          zwei Felder in einer Dreifachhalle also als „Halle Nord Feld 1“ und „Halle Nord Feld 2“.
+          Nur so kann der Planer beide gleichzeitig belegen.</p>
+      </div>
+
+      <dl class="defs">
+        <div><dt>Name</dt><dd>Pflichtfeld. Erscheint in Spielplan und Frontend.</dd></div>
+        <div><dt>Öffnungszeit</dt><dd>Von–bis. Leer = gesamte Turnierzeit. Der Planer belegt niemals
+          außerhalb.</dd></div>
+        <div><dt>Reihenfolge</dt><dd>Spaltenreihenfolge in Übersichten.</dd></div>
+        <div><dt>Adresse</dt><dd>Optional.</dd></div>
+      </dl>
+
+      <div class="note info">
+        <span class="note-label">Beim Löschen</span>
+        <p>Die Spiele bleiben erhalten; ihre Hallenzuordnung wird geleert und die Halle aus allen
+          Altersklassen entfernt.</p>
+      </div>
+    </section>
+
+    <!-- ============================================ 6 -->
+    <section id="teams">
+      <h2><span class="num">06</span> Reiter: Teams</h2>
+      <div class="section-rule"></div>
+
+      <dl class="defs">
+        <div><dt>Altersklasse</dt><dd>Pflichtfeld. Bestimmt die zuweisbaren Gruppen.</dd></div>
+        <div><dt>Teamname</dt><dd>Pflichtfeld.</dd></div>
+        <div><dt>Team-Logo</dt><dd>Optional aus der Mediathek. Erscheint im Frontend in Spielplan und
+          Tabelle.</dd></div>
+      </dl>
+
+      <div class="note tip">
+        <span class="note-label">Tipp</span>
+        <p>Quadratische Logos mit transparentem Hintergrund. Im Frontend auf 20&nbsp;Pixel skaliert.</p>
+      </div>
+
+      <p>Beim Löschen wird das Team aus allen Gruppen entfernt; bestehende Spiele bleiben stehen und
+        zeigen dann eine leere Team-Spalte.</p>
+    </section>
+
+    <!-- ============================================ 7 -->
+    <section id="gruppen">
+      <h2><span class="num">07</span> Reiter: Gruppen</h2>
+      <div class="section-rule"></div>
+
+      <h3>Teams zuweisen</h3>
+      <p>Haken setzen, dann <strong>Teams zuweisen speichern</strong>. Die Zeile neben dem
+        Gruppennamen zeigt die Anzahl.</p>
+
+      <div class="note warn">
+        <span class="note-label">Häufigster Fehler</span>
+        <p>Ohne den Klick auf <strong>Teams zuweisen speichern</strong> bleibt die Gruppe leer und die
+          Generierung erzeugt zu wenige Spiele.</p>
+      </div>
+
+      <h3>Weitere Gruppen</h3>
+      <p>
+        Pro Altersklasse beliebig viele. Bei „Gruppenphase + KO“ speist die Reihenfolge die Endrunde:
+        die erste Gruppe ist „Gruppe A“ im Sinne der Überkreuz-Paarung.
+      </p>
+
+      <h3>Einzelne Gruppe generieren</h3>
+      <p>
+        Die blaue Leiste erzeugt den Spielplan <em>nur dieser Gruppe</em> in <em>einer</em> Halle,
+        lückenlos ab der Startzeit. Für alles mit mehreren Hallen oder Altersklassen nutzen Sie den
+        <a href="#gesamtplan">Gesamtspielplan</a>.
+      </p>
+
+      <div class="note danger">
+        <span class="note-label">Beim Neugenerieren</span>
+        <p>Nur <strong>ungespielte</strong> Spiele werden ersetzt. Sind schon Ergebnisse erfasst und
+          haben sich Paarungen geändert, entstehen doppelte Begegnungen &ndash; dann zuerst den
+          Spielplan der Altersklasse leeren.</p>
+      </div>
+    </section>
+
+    <!-- ============================================ 8 -->
+    <section id="spielplan">
+      <h2><span class="num">08</span> Reiter: Spielplan</h2>
+      <div class="section-rule"></div>
+
+      <p>Gesamtübersicht aller Spiele, nach Altersklassen gegliedert. Oben das Panel für den
+        <a href="#gesamtplan">Gesamtspielplan</a>.</p>
+
+      <h3>Spalten</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Spalte</th><th>Bedeutung</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Nr.</td><td>Turnierweite Spielnummer, chronologisch vergeben. Ein <strong>⚠</strong> markiert
+              einen Konflikt; der Tooltip nennt die Art.</td></tr>
+            <tr><td class="field">Datum / Zeit</td><td>Anwurfzeit.</td></tr>
+            <tr><td class="field">Gruppe</td><td>Gruppe, bei gruppenlosen Spielen die Phase.</td></tr>
+            <tr><td class="field">Bezeichnung</td><td>Freitext wie <em>Halbfinale</em>. Bei Endrunden
+              automatisch gesetzt, jederzeit überschreibbar.</td></tr>
+            <tr><td class="field">Heim / Gast</td><td>Team oder kursiver Platzhalter, etwa
+              <em>Sieger Gruppe A</em>.</td></tr>
+            <tr><td class="field">Erg.</td><td>Eingetragenes Ergebnis.</td></tr>
+            <tr><td class="field">Halle</td><td>Spielort.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Zeile bearbeiten und Kaskade</h3>
+      <p>
+        <strong>Bearbeiten</strong> öffnet Datum, Zeit, Bezeichnung, Heim, Gast und Halle. Die
+        Checkbox <strong>Kaskade</strong> verschiebt <em>alle nachfolgenden Spiele derselben
+        Altersklasse</em> um dieselbe Differenz mit.
+      </p>
+
+      <div class="note tip">
+        <span class="note-label">Anwendungsfall</span>
+        <p>Das Turnier liegt 15 Minuten zurück: nächstes ungespieltes Spiel öffnen, neue Anwurfzeit
+          setzen, <strong>Kaskade</strong> anhaken, speichern.</p>
+      </div>
+
+      <h3>Löschen und manuell hinzufügen</h3>
+      <p>
+        <strong>Löschen</strong> entfernt eine Zeile, <strong>Spielplan dieser Altersklasse
+        leeren</strong> alle Spiele der Altersklasse inklusive Ergebnissen.
+      </p>
+
+      <h3>Spiele im laufenden Turnier nachtragen</h3>
+      <p>
+        Unter <strong>Spiel manuell hinzufügen</strong> lässt sich eine <strong>Gruppe</strong> wählen.
+        Mit Gruppe zählt das Spiel in deren Tabelle &ndash; für Nachholspiele und Ersatzbegegnungen
+        genau das Richtige. Ohne Gruppe erscheint es nur im Spielplan.
+      </p>
+      <ul>
+        <li>Das Formular bietet nur Gruppen der gewählten Altersklasse an und, sobald eine Gruppe
+          gewählt ist, <strong>nur deren Mitglieder</strong> als Heim- und Gastteam.</li>
+        <li>Gehört ein Team nicht zur Gruppe, wird das Spiel <strong>abgelehnt</strong> &ndash; mit
+          Begründung. Es sähe sonst im Spielplan richtig aus und zählte trotzdem nicht.</li>
+        <li>Die Spielnummer ist die <strong>nächste freie</strong>. Gedruckte Nummern bleiben gültig.</li>
+        <li>Bereits angelegte Spiele ohne Gruppe stehen in der Spalte <em>Gruppe</em> als
+          „manuell, ohne Gruppe“. Über <strong>Bearbeiten</strong> lässt sich die Gruppe nachtragen; ein
+          schon eingetragenes Ergebnis zählt dann sofort.</li>
+      </ul>
+
+      <div class="note warn">
+        <span class="note-label">Beim Neuplanen</span>
+        <p>Der Gesamtspielplan baut Gruppen aus ihren Paarungen neu auf und kann nicht erkennen, ob ein
+          manuelles Spiel Ersatz oder Zusatz war. <strong>Noch nicht gespielte</strong> manuelle Spiele
+          entfernt er deshalb und nennt die Anzahl im Bericht. Gespielte bleiben mit „Bereits gespielte
+          Spiele behalten“ stehen und zählen weiter.</p>
+      </div>
+
+      <h3>Spielplan wird gerade überarbeitet</h3>
+      <p>
+        Ganz oben im Reiter steht der Haken <strong>Spielplan wird gerade überarbeitet</strong>, auf
+        Wunsch mit eigenem Hinweistext. Solange er gesetzt ist,
+      </p>
+      <ul>
+        <li>steht über Spielplan, Ablaufplan und Turnierübersicht ein roter Hinweis,</li>
+        <li>sind alle <strong>noch nicht gespielten</strong> Spiele rot markiert. Gespielte bleiben
+          normal &ndash; an ihnen ändert sich nichts mehr, und eine Warnung, die überall steht, liest
+          niemand.</li>
+      </ul>
+      <p>
+        Im Backend erinnert auf jedem Reiter des Turniers ein Hinweis mit dem Knopf
+        <strong>Überarbeitung beenden</strong> daran, den Haken wieder zu entfernen.
+      </p>
+      <div class="formula">Haken setzen  <span class="op">→</span>  verschieben, nachtragen, neu planen  <span class="op">→</span>  Überarbeitung beenden</div>
+
+      <div class="note info">
+        <span class="note-label">Wenn der Hinweis nicht sofort erscheint</span>
+        <p>Nutzt die Website ein Cache-Plugin, sehen Besucher Änderungen erst, wenn der Cache der Seite
+          erneuert ist. Dann nach dem Setzen <em>und</em> nach dem Entfernen des Hakens den Cache leeren.</p>
+      </div>
+    </section>
+
+    <!-- ============================================ 9 -->
+    <section id="schiedsrichter">
+      <h2><span class="num">09</span> Reiter: Schiedsrichter</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Die Schiri-Zuteilung läuft <strong>nach</strong> dem Spielplan und als eigener Schritt. Sie
+        verschiebt keinen einzigen Anwurf &ndash; sie entscheidet nur, wer pfeift. Deshalb können Sie
+        sie beliebig oft wiederholen, auch noch am Turniermorgen, wenn jemand absagt.
+      </p>
+
+      <div class="formula">Spielplan steht  <span class="op">→</span>  Schiris zuweisen  <span class="op">→</span>  Absage?  <span class="op">→</span>  erneut zuweisen</div>
+
+      <h3>Eine Person anlegen</h3>
+      <dl class="defs">
+        <div><dt>Vor- und Nachname</dt>
+          <dd>Im Spielplan erscheint nur der <strong>Nachname</strong>. Kommt derselbe Nachname im
+            Turnier zweimal vor, wird bei <em>beiden</em> der Vorname mitgeschrieben &ndash; sonst
+            läse sich „Müller“ neben „Anna Müller“ wie zwei verschiedene Sorten Mensch.</dd></div>
+        <div><dt>Verein</dt><dd>Nur zur Information, ohne Wirkung auf die Zuteilung.</dd></div>
+        <div><dt>Gespannpartner</dt>
+          <dd>Der <strong>feste</strong> Partner. Siehe unten.</dd></div>
+        <div><dt>Altersklassen</dt>
+          <dd>Freigabe. Mehrfachauswahl ist ausdrücklich vorgesehen &ndash; ein Doppeleinsatz zur
+            gleichen Zeit ist trotzdem ausgeschlossen.</dd></div>
+        <div><dt>Verfügbarkeit</dt>
+          <dd>Je Turniertag ein Haken und optional ein Zeitfenster.</dd></div>
+      </dl>
+
+      <h3>Einzelschiri oder Gespann</h3>
+      <p>
+        Ob eine Altersklasse einzeln oder zu zweit gepfiffen wird, entscheidet <strong>die
+        Altersklasse</strong> über „Schiris pro Spiel“, nicht die Person. Wer einen festen Partner
+        hat, wird in Gespann-Altersklassen immer <em>mit diesem</em> eingeteilt und nie getrennt.
+      </p>
+      <p>
+        Dieselbe Person kann in einer Altersklasse im Gespann und in einer anderen allein pfeifen.
+        Der Planer führt die Belegung deshalb <strong>je Person</strong> &ndash; nur so fällt auf,
+        dass die Hälfte eines Gespanns zeitgleich woanders allein eingeteilt wäre.
+      </p>
+
+      <div class="note info">
+        <span class="note-label">Ein Gespann ist unteilbar</span>
+        <p>
+          Ist nur einer der beiden für eine Altersklasse freigegeben, fällt das <em>ganze</em>
+          Gespann für sie aus. Das ist Absicht: Ein Gespann zu trennen wäre genau das, was Sie mit
+          der Angabe eines festen Partners ausgeschlossen haben. Soll einer dort allein pfeifen
+          können, gehört die Altersklasse auf „Einzel“.
+        </p>
+      </div>
+
+      <h3>Verfügbarkeit</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Eintrag</th><th>Bedeutung</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Kein Tag bearbeitet</td>
+              <td>Ganztägig verfügbar &ndash; der Normalfall, nichts einzutragen.</td></tr>
+            <tr><td class="field">Haken, Zeiten leer</td><td>Diesen Tag ganztägig.</td></tr>
+            <tr><td class="field">Haken, von/bis gesetzt</td>
+              <td>Nur in diesem Fenster. Ein Spiel muss <strong>vollständig</strong> hineinpassen &ndash;
+                wer bis 13:00 kann, bekommt kein Spiel, das um 12:50 angeworfen wird.</td></tr>
+            <tr><td class="field">Kein Haken</td><td>An diesem Tag nicht da.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Mindestens ein Tag muss angehakt bleiben. Wer gar nicht kann, bekommt keine Altersklasse
+        oder wird gelöscht &ndash; sonst wäre „an keinem Tag da“ von „nichts eingetragen“ nicht zu
+        unterscheiden.
+      </p>
+
+      <h3>Was hart gilt und was nur gewünscht ist</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Regel</th><th>Art</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Freigabe für die Altersklasse</td><td><strong>hart</strong> &ndash; wird nie verletzt</td></tr>
+            <tr><td class="field">Verfügbarkeit am Spieltag</td><td><strong>hart</strong></td></tr>
+            <tr><td class="field">Kein Einsatz in zwei überlappenden Spielen</td><td><strong>hart</strong></td></tr>
+            <tr><td class="field">Pausenwunsch (Grunddaten)</td><td>Wunsch &ndash; wird bevorzugt, notfalls überstimmt</td></tr>
+            <tr><td class="field">Wechselnde Mannschaften</td><td>Wunsch</td></tr>
+            <tr><td class="field">Gleichmäßige Auslastung</td><td>Wunsch</td></tr>
+            <tr><td class="field">Hallenwechsel</td><td>Wunsch</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <span class="note-label">Die Pause ist ein Wunsch</span>
+        <p>
+          Lässt sich der Pausenwunsch aus den Grunddaten nicht einhalten, wird das Spiel
+          <strong>trotzdem besetzt</strong> &ndash; ein unbesetztes Spiel ist für ein Turnier
+          schlimmer als ein knapp getakteter Schiri. Der Bericht nennt dann Spiel, Uhrzeit,
+          Altersklasse, Person und die tatsächliche Pause. Mit 0&nbsp;Minuten schalten Sie die
+          Meldung ganz ab.
+        </p>
+      </div>
+
+      <h3>Wie ausgewählt wird</h3>
+      <p>
+        Unter allen erlaubten Einheiten gewinnt die mit der niedrigsten Summe:
+      </p>
+      <div class="formula">100 <span class="op">×</span> bisherige Einsätze          <span class="cmt">— gleichmäßige Auslastung</span>
+ + 40 <span class="op">×</span> Einsätze bei diesen Teams    <span class="cmt">— wechselnde Mannschaften</span>
+ +  8 <span class="op">×</span> Einsätze in dieser Halle     <span class="cmt">— Halle wechseln</span>
+ +<span class="res">250</span> falls der Pausenwunsch reißt  <span class="cmt">— zzgl. 3 je fehlender Minute</span></div>
+      <p>
+        Die Auslastung wiegt am schwersten, damit niemand den ganzen Tag durchpfeift, während andere
+        zusehen. Die Mannschaftsvielfalt entscheidet die dann noch offenen Gleichstände. Muss ohnehin
+        jemand mit zu wenig Pause ran, bekommt der Zuschlag, wer wenigstens <em>in der Halle bleiben</em>
+        kann &ndash; darum zählt ein Hallenwechsel bei zu kurzer Pause doppelt.
+      </p>
+      <p>
+        Abgearbeitet wird chronologisch, bei gleicher Anwurfzeit aber die <strong>knappste
+        Altersklasse zuerst</strong>: Wer nur ein einziges freigegebenes Gespann hat, bekommt es,
+        bevor eine Altersklasse mit vier Gespannen es wegnimmt.
+      </p>
+
+      <h3>Der Bericht</h3>
+      <ul>
+        <li><strong>Nicht besetzt</strong> &ndash; je Altersklasse gezählt und mit Grund: keine
+          Freigabe, kein vollständiges Gespann, oder alle bereits im Einsatz.</li>
+        <li><strong>Zu kurze Pause</strong> &ndash; eine Zeile je Person und Spiel.</li>
+        <li><strong>Hinweise</strong> &ndash; wer für keine Altersklasse freigegeben ist, welche
+          Altersklasse auf „keine Schiris“ steht, wie viele Spiele noch keinen Termin haben.</li>
+      </ul>
+      <p>
+        Der Bericht bleibt stehen, bis Sie ihn ausblenden.
+      </p>
+
+      <h3>Von Hand nachbessern</h3>
+      <p>
+        Im Reiter <strong>Spielplan</strong> gibt es eine Spalte <em>Schiri</em>. Über
+        <strong>Bearbeiten</strong> wählen Sie die Person direkt aus &ndash; angeboten wird nur, wer
+        für diese Altersklasse freigegeben ist. Bleibt der Haken <em>Bereits gesetzte Schiris
+        behalten</em> gesetzt, überschreibt ein erneuter Durchlauf Ihre Handarbeit nicht.
+      </p>
+      <p>
+        Ein von Hand erzeugter Doppeleinsatz wird nicht stillschweigend hingenommen: Er taucht in der
+        Kollisionsprüfung auf &ndash; siehe <a href="#kollisionen">Kapitel&nbsp;18</a>.
+      </p>
+    </section>
+
+    <!-- ============================================ 10 -->
+    <section id="ergebnisse">
+      <h2><span class="num">10</span> Reiter: Ergebnisse</h2>
+      <div class="section-rule"></div>
+
+      <p>Der Arbeitsplatz für den Turniertag. <strong>Speichern</strong> schreibt das Ergebnis ohne
+        Seitenneuladen; die Zeile färbt sich grün.</p>
+
+      <div class="note info">
+        <span class="note-label">Automatik beim Speichern</span>
+        <p>Der <strong>Sieger eines KO-Spiels</strong> rückt in die Folgerunde, und sobald eine
+          <strong>Gruppe vollständig gespielt</strong> ist, füllen sich die Endrundenplätze aus der
+          Tabelle. Korrekturen ziehen beides nach.</p>
+      </div>
+
+      <h3>Ergebnisse zurücksetzen</h3>
+      <p>
+        Ein Ergebnis lässt sich nicht durch Leeren der Torfelder entfernen &ndash; dafür gibt es
+        zwei Wege:
+      </p>
+      <ul>
+        <li><strong>Zurücksetzen</strong> in der Zeile (erscheint nur bei gespielten Partien)</li>
+        <li><strong>Alle Ergebnisse zurücksetzen</strong> in der Kopfzeile der Altersklasse</li>
+      </ul>
+      <p>
+        Die Spiele bleiben erhalten und stehen wieder auf ungespielt. Die Kopfzeile zeigt
+        „x von y gespielt“.
+      </p>
+
+      <div class="note warn">
+        <span class="note-label">Was mit zurückgenommen wird</span>
+        <p>
+          Auch alles, was aus dem Ergebnis folgte: Ein Team, das aus diesem Spiel in die Endrunde
+          gerückt war, wird wieder entfernt und der Platzhalter kehrt zurück. Ist eine Gruppe durch
+          das Zurücksetzen nicht mehr fertig gespielt, verschwinden auch die daraus gefüllten
+          Endrundenplätze. Sonst stünde ein Finale mit festen Teams, obwohl das Halbfinale wieder
+          offen ist.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ SERVICE -->
+    <section id="ergebnisdienst">
+      <h2><span class="num">11</span> Ergebnisdienst am Turniertag</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Damit am Kampfgericht kein Notebook mit offener WordPress-Anmeldung stehen muss, gibt es
+        <strong>Ergebnis-Links</strong>: eine schlichte Handy-Seite ohne Login, erreichbar über einen
+        Link mit Zufallsschlüssel.
+      </p>
+
+      <h3>Einrichtung in drei Schritten</h3>
+      <ol class="steps">
+        <li><h4>Seite anlegen</h4>
+          <p>Eine WordPress-Seite erstellen und den Shortcode
+            <span class="sc">[ht_ergebnisdienst]</span> einsetzen. Die Seite darf ruhig unverlinkt
+            bleiben &ndash; ohne gültigen Schlüssel zeigt sie nichts an.</p></li>
+        <li><h4>Seite im Reiter „Ergebnisdienst“ auswählen</h4>
+          <p>Damit weiß das Plugin, wohin die Links zeigen sollen.</p></li>
+        <li><h4>Je Halle einen Link anlegen</h4>
+          <p>Bezeichnung, Halle und optional eine PIN. Über <strong>Aushang</strong> bekommen Sie ein
+            Blatt zum Ausdrucken fürs Kampfgericht.</p></li>
+      </ol>
+
+      <h3>Was am Kampfgericht passiert</h3>
+      <p>
+        Link im Handy öffnen &rarr; Liste der eigenen Halle, offene Spiele oben &rarr; Tore eintragen
+        &rarr; <strong>Weiter</strong> &rarr; Ergebnis prüfen &rarr; <strong>Eintragen</strong>. Der
+        Bestätigungsschritt ist Absicht: „12:3“ statt „1:23“ ist auf einer Handytastatur schnell
+        passiert.
+      </p>
+      <p>
+        Bereits eingetragene Spiele bleiben in der Liste und lassen sich korrigieren &ndash; einfach
+        erneut eintragen.
+      </p>
+
+      <h3>Warum das sicher ist</h3>
+      <div class="note info">
+        <span class="note-label">Der Schutz liegt nicht in der Geheimhaltung</span>
+        <p>
+          Ein ausgedruckter Link am Kampfgericht bleibt nie geheim. Entscheidend ist, was ein Schlüssel
+          überhaupt <em>kann</em>: ausschließlich die Tore eines Spiels schreiben, das zu seinem
+          Turnier und seiner Halle gehört und dessen Anwurfzeit erreicht ist.
+        </p>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Erlaubt</th><th>Nicht möglich</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Tore eines Spiels der eigenen Halle eintragen und korrigieren</td>
+              <td>Spiele löschen oder verschieben</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td>Teams, Hallen oder Altersklassen ändern</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td>Spiele anderer Hallen oder anderer Turniere</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td>Spiele, deren Anwurfzeit noch mehr als 30 Minuten entfernt ist</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td>Irgendetwas außerhalb des Plugins</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Schlimmster Fall bei einem weitergegebenen Link: jemand trägt falsche Ergebnisse ein. Das ist
+        sichtbar, steht im Protokoll und ist in zwei Klicks korrigiert. Verglichen mit einem offenen
+        Backend eine völlig andere Größenordnung.
+      </p>
+
+      <h3>Weitere Absicherungen</h3>
+      <dl class="defs">
+        <div><dt>Neuer Link</dt><dd>Erzeugt einen frischen Schlüssel; der alte Link ist sofort tot.
+          Sinnvoll, wenn ein Aushang abhandenkommt.</dd></div>
+        <div><dt>Sperren</dt><dd>Setzt einen Link vorübergehend außer Kraft, ohne ihn zu löschen.</dd></div>
+        <div><dt>PIN</dt><dd>Optional, nur Ziffern. Wird einmal je Gerät abgefragt und gilt dann bis
+          zum Tagesende.</dd></div>
+        <div><dt>Protokoll</dt><dd>Zeigt, welcher Link wann welches Ergebnis eingetragen hat. Es wird
+          bewusst <strong>keine IP-Adresse</strong> gespeichert &ndash; die Bezeichnung des Links sagt
+          bereits, aus welcher Halle die Eingabe kam.</dd></div>
+        <div><dt>Begrenzung</dt><dd>Höchstens 120 Eingaben je Link und Stunde.</dd></div>
+      </dl>
+
+      <div class="note tip">
+        <span class="note-label">Bewusst ohne JavaScript</span>
+        <p>
+          Die Seite ist ein einfaches Formular, das absendet und neu lädt. In Hallen ist das Mobilnetz
+          oft schlecht &ndash; ein Formular funktioniert entweder oder meldet einen Fehler, während
+          eine Skript-Oberfläche bei wackeliger Verbindung still hängen bleibt.
+        </p>
+      </div>
+
+      <div class="note warn">
+        <span class="note-label">Noch nicht enthalten</span>
+        <p>
+          Der Aushang enthält die Adresse in großer Schrift und ein leeres Feld für einen QR-Code, aber
+          <strong>keinen erzeugten QR-Code</strong>. Erzeugen Sie ihn einmalig mit einem Werkzeug Ihrer
+          Wahl aus der angezeigten Adresse und kleben Sie ihn ein &ndash; oder lassen Sie ihn
+          nachrüsten.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ 11 -->
+    <!-- ============================================ 12 -->
+    <section id="sicherung">
+      <h2><span class="num">12</span> Sicherung &amp; Wiederherstellung</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Eine Sicherung ist <strong>eine einzelne <span class="sc">.json</span>-Datei</strong> mit dem
+        kompletten Stand eines Turniers. Eingespielt wird sie immer als <strong>neues</strong>
+        Turnier &ndash; nie über ein bestehendes. Das ist der eigentliche Sinn der Sache: Wenn am
+        Turniertag etwas schiefgeht, wollen Sie den alten Stand <em>neben</em> dem kaputten haben,
+        nicht an seiner Stelle.
+      </p>
+
+      <div class="formula">Sichern  <span class="op">→</span>  <span class="res">turnierplaner-mein-turnier-2026-09-04-1830.json</span>
+Einspielen  <span class="op">→</span>  neues Turnier mit eigener ID, Original bleibt unberührt</div>
+
+      <h3>Sichern</h3>
+      <p>
+        Im Reiter <strong>Sicherung</strong> auf <strong>Sicherung herunterladen</strong>. In der
+        Turnierliste gibt es dieselbe Funktion je Zeile unter <strong>Sichern</strong>.
+      </p>
+
+      <div class="note tip">
+        <span class="note-label">Wann sichern</span>
+        <p>
+          Einmal, wenn der Spielplan steht und geprüft ist. Und am Turniertag vor jedem größeren
+          Eingriff &ndash; Neuplanung, Schiri-Zuteilung, Löschen einer Altersklasse. Das kostet einen
+          Klick und erspart im Zweifel den Nachmittag. Legen Sie die Datei dorthin, wo Sie
+          <em>im Ernstfall</em> drankommen: USB-Stick oder Cloud, nicht nur der Rechner zu Hause.
+        </p>
+      </div>
+
+      <h3>Einspielen</h3>
+      <p>
+        Unter <strong>Turnierplaner → Turniere</strong> steht unterhalb der Liste das Formular
+        <strong>Sicherung einspielen</strong>. Dort ist es auch dann erreichbar, wenn gar kein
+        Turnier mehr vorhanden ist. Ein eigener Name ist optional; ohne ihn heißt die Kopie wie das
+        Original mit angehängtem Zeitstempel.
+      </p>
+
+      <h3>Was drin ist</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Inhalt</th><th>Gesichert</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Grunddaten, Zeiten, Umstellungspause</td><td>ja</td></tr>
+            <tr><td class="field">Altersklassen inkl. Hallen- und Endrundenzuweisung</td><td>ja</td></tr>
+            <tr><td class="field">Hallen, Teams, Gruppen, Gruppenzuordnung</td><td>ja</td></tr>
+            <tr><td class="field">Spielplan inkl. Platzhalter der Endrunde</td><td>ja</td></tr>
+            <tr><td class="field">Eingetragene Ergebnisse</td><td>ja</td></tr>
+            <tr><td class="field">Schiris, Gespanne, Freigaben, Verfügbarkeiten, Einteilungen</td><td>ja</td></tr>
+            <tr><td class="field">Links des Ergebnisdienstes</td><td><strong>nein</strong></td></tr>
+            <tr><td class="field">Protokoll des Ergebnisdienstes</td><td><strong>nein</strong></td></tr>
+            <tr><td class="field">Bilddateien der Team-Logos</td><td>Verweis, keine Kopie</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <span class="note-label">Warum die Ergebnisdienst-Links fehlen</span>
+        <p>
+          Ein Link ist ein <strong>Zugang</strong>, und die PIN steht daneben. In einer Datei, die im
+          Download-Ordner liegt und per Mail weitergereicht wird, hätte beides nichts verloren.
+          Außerdem darf dieselbe Adresse nicht zu zwei Turnieren führen. Nach dem Einspielen erzeugen
+          Sie die Links im Reiter <strong>Ergebnisdienst</strong> neu und tauschen die Aushänge.
+        </p>
+      </div>
+
+      <h3>Nach dem Einspielen</h3>
+      <ol>
+        <li>Die Kopie hat eine <strong>eigene ID</strong>. Ihre Shortcodes auf der Website zeigen
+          weiterhin auf das alte Turnier.</li>
+        <li>Soll die Kopie übernehmen: entweder in den Shortcodes die <span class="sc">id</span>
+          tauschen &ndash; oder das Original umbenennen und mit der Kopie weiterarbeiten.</li>
+        <li>Ergebnisdienst-Links neu erzeugen.</li>
+      </ol>
+
+      <p>
+        Die <strong>Spielnummern bleiben erhalten</strong>. Gedruckte Spielpläne und Ergebniszettel
+        passen also weiter, auch wenn die Kopie eine neue Turnier-ID hat.
+      </p>
+
+      <div class="note info">
+        <span class="note-label">Wenn die Datei aus einer anderen Version stammt</span>
+        <p>
+          Spalten, die diese Installation nicht kennt, werden beim Einspielen verworfen &ndash; eine
+          Datei aus einer neueren Version lässt sich also einspielen, sie verliert nur, was hier
+          ohnehin nicht gespeichert werden könnte. Verweist eine Zeile auf etwas, das die Datei nicht
+          enthält, wird sie <strong>übersprungen statt beschädigt geschrieben</strong>; wie viele das
+          waren, steht in der Meldung nach dem Einspielen.
+        </p>
+      </div>
+    </section>
+
+    <section id="gesamtplan">
+      <h2><span class="num">13</span> Gesamtspielplan generieren</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Der empfohlene Weg, sobald mehr als eine Halle oder Altersklasse im Spiel ist. Hallen, Teams
+        und deren Pausen sind konkurrierende Ressourcen &ndash; der Plan ist dadurch kollisionsfrei
+        <em>gebaut</em> statt hinterher markiert.
+      </p>
+
+      <h3>So arbeitet der Planer</h3>
+      <ol>
+        <li>Alle Paarungen aller Gruppen und Altersklassen sammeln &ndash; ohne Zeiten.</li>
+        <li><strong>Rundenweise</strong> sortieren: erst Runde 1 aller Altersklassen, dann Runde 2.
+          So läuft keine Altersklasse dem Rest davon.</li>
+        <li>Jedes Spiel bekommt die <strong>früheste passende Lücke</strong> in einer erlaubten Halle,
+          die Zeitfenster, Team-Mindestpause und Vorgängerspiele einhält.</li>
+        <li>Unter ähnlich frühen Hallen gewinnt die mit der geringsten Rotationslast &ndash; so sehen
+          Teams verschiedene Hallen und damit verschiedene Caterings.</li>
+        <li>Erst <strong>zum Schluss</strong> werden die Spielnummern vergeben &ndash; nach der Uhr.</li>
+      </ol>
+
+      <div class="note info">
+        <span class="note-label">Warum die Nummern zuletzt kommen</span>
+        <p>
+          Der Planer arbeitet rundenweise, füllt dabei aber auch Lücken, die früher am Tag entstanden
+          sind. Würde er beim Sortieren durchnummerieren, sprängen die Nummern durch den Tag &ndash;
+          und bei mehrtägigen Turnieren zwischen den Tagen hin und her. Deshalb steht die Nummer erst
+          fest, wenn jeder Anwurf feststeht: <strong>Spiel&nbsp;1 wirft zuerst an</strong>.
+        </p>
+      </div>
+
+      <div class="note warn">
+        <span class="note-label">Nummern ändern sich beim Neuplanen</span>
+        <p>
+          Jeder Lauf vergibt die Nummern des <strong>gesamten Turniers</strong> neu &ndash; auch der,
+          die stehen geblieben sind. Am Ende ist die Reihenfolge wieder lückenlos und chronologisch.
+          Planen Sie also <em>vor</em> dem Druck der Spielpläne und Ergebniszettel; ein Lauf danach
+          entwertet das Gedruckte.
+        </p>
+      </div>
+
+      <h3>Nur eine Altersklasse neu planen</h3>
+      <p>
+        Der übliche Fall im Vorfeld: Der Gesamtplan steht, aber bei <em>einer</em> Altersklasse hat
+        sich noch etwas geändert &ndash; ein Team ist dazugekommen, der Modus wurde auf
+        „Gruppenphase + KO“ umgestellt. Dafür gibt es im Spielplan über jeder Altersklasse den Knopf
+        <strong>Nur diese Altersklasse neu planen</strong>.
+      </p>
+      <div class="formula">Alle anderen Spiele:  Zeit und Halle <span class="res">bleiben, wie sie sind</span>
+Diese Altersklasse:   Paarungen neu, Termine in die verbleibenden Lücken
+Danach:               Spielnummern turnierweit wieder fortlaufend</div>
+      <p>
+        Die Hallen sind für den Lauf also nicht leer, sondern durch alles belegt, was parallel läuft.
+        Der Planer legt die Spiele in die Lücken, die tatsächlich frei sind &ndash; auch in eine
+        Halle, die erst am Nachmittag frei wird.
+      </p>
+      <div class="note info">
+        <span class="note-label">Was danach zu tun ist</span>
+        <p>
+          Die <strong>Schiedsrichter</strong> dieser Altersklasse sind mit den alten Spielen entfallen.
+          Im Reiter <em>Schiedsrichter</em> erneut zuweisen; mit gesetztem Haken
+          „Bereits gesetzte Schiris behalten“ bleiben die übrigen Altersklassen unberührt.
+          Ist die Altersklasse für eine <strong>gemeinsame Siegerehrung</strong> markiert, richtet
+          sich der Block beim Einzellauf nur nach ihr &ndash; für einen sauber ausgerichteten Block
+          danach einmal den Gesamtspielplan erzeugen. Der Bericht weist auf beides hin.
+        </p>
+      </div>
+      <p>
+        Bleiben Spiele übrig, rechnet die Meldung wie gewohnt Bedarf gegen Kapazität &ndash; mit dem
+        Zusatz, dass beim Einzellauf nur zur Verfügung steht, was die anderen Altersklassen übrig
+        lassen. Wird es dort eng, hilft der Gesamtspielplan, weil er alles gleichzeitig verschieben darf.
+      </p>
+
+      <h3>Bedienung</h3>
+      <dl class="defs">
+        <div><dt>Bereits gespielte Spiele behalten</dt><dd>Standard. Spiele mit Ergebnis bleiben
+          unangetastet, alles andere wird neu geplant. Eine <strong>gespielte Gruppenpaarung wird nicht
+          noch einmal angesetzt</strong> &ndash; das gespielte Spiel ist diese Paarung. In KO- und
+          Endrunden wird der Baum dagegen vollständig neu aufgebaut; dort können gespielte Begegnungen
+          doppelt erscheinen, und der Bericht weist darauf hin.</dd></div>
+        <div><dt>Ohne diesen Haken</dt><dd>Der komplette Spielplan wird gelöscht und neu aufgebaut
+          &ndash; <strong>inklusive aller Ergebnisse</strong>. Es wird vorher nachgefragt.</dd></div>
+      </dl>
+
+      <h3>Der Bericht</h3>
+      <p>
+        Er bleibt nach dem Neuladen stehen, bis Sie ihn über <strong>Bericht ausblenden</strong>
+        schließen, und nennt:
+      </p>
+      <ul>
+        <li><strong>Nicht platzierte Spiele</strong> je Altersklasse &ndash; mit Rechnung Bedarf gegen
+          Kapazität, damit die Ursache sofort sichtbar ist.</li>
+        <li><strong>Ausgewichene Hallen</strong>, wenn die Wunschhalle einer Endrunde belegt war.</li>
+        <li><strong>Beibehaltene Ergebnisse</strong> und <strong>entfernte manuelle Spiele</strong>.</li>
+        <li><strong>Spieltage außerhalb des Turnierzeitraums</strong> sowie eine Aufstellung, wenn sich
+          der Plan über mehrere Tage verteilt.</li>
+      </ul>
+
+      <div class="note warn">
+        <span class="note-label">Wenn Spiele übrig bleiben</span>
+        <p>
+          Fast immer fehlt schlicht Hallenzeit. Die Meldung rechnet es vor:
+          <em>Anzahl Spiele × (Spieldauer + Umstellungspause)</em> gegen
+          <em>Fensterlänge × Anzahl Hallen</em>. Abhilfe: Fenster verlängern, weitere Halle zuweisen,
+          Spielzeit verkürzen oder die Mindestpause senken.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ 13 -->
+    <section id="hallenwahl">
+      <h2><span class="num">14</span> Hallenzuweisung &amp; Vorrang</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Hallen lassen sich auf zwei Ebenen zuweisen: für die <strong>ganze Altersklasse</strong> und
+        gesondert für einzelne <strong>Phasen der Endrunde</strong>. Das Finale gehört meist in die
+        Halle mit den Zuschauerplätzen, das Spiel um Platz 3 in die kleinere.
+      </p>
+
+      <h3>Die Vorrangkette</h3>
+      <div class="formula">Finale / Platz 3 / Platz 5 / Platz 7   <span class="cmt">— speziellste Vorgabe</span>
+   <span class="op">↓</span> keine passende Lücke
+KO-Runden allgemein
+   <span class="op">↓</span> keine passende Lücke
+<span class="res">Hallen der Altersklasse</span>         <span class="cmt">— Ende der Kette</span></div>
+
+      <div class="note info">
+        <span class="note-label">Wunsch gegen Festlegung</span>
+        <p>
+          Die Phasen-Vorgaben sind <strong>Wünsche</strong>: Findet sich dort keine Lücke, weicht der
+          Planer eine Stufe aus und schreibt es in den Bericht &ndash; besser als das Spiel zu
+          verlieren. Die Hallenliste der <strong>Altersklasse</strong> ist dagegen eine
+          <strong>Festlegung</strong>: Dort endet die Kette. Passt nichts hinein, wird das Spiel als
+          nicht platzierbar gemeldet, statt in einer Halle zu landen, die Sie nie zugewiesen haben.
+        </p>
+      </div>
+
+      <p>
+        Zeigt eine Vorgabe auf eine inzwischen gelöschte Halle, wird die Stufe übersprungen. Hat eine
+        Altersklasse gar keine Hallenzuweisung, stehen ihr alle Hallen offen.
+      </p>
+    </section>
+
+    <!-- ============================================ 14 -->
+    <section id="zeitraster">
+      <h2><span class="num">15</span> Zeitraster, Takt &amp; Pausen</h2>
+      <div class="section-rule"></div>
+
+      <h3>Drei Größen, die auseinandergehalten gehören</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Größe</th><th>Bedeutung</th><th>Eingestellt bei</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Belegung</td>
+              <td>Halbzeiten × Spielzeit + Halbzeitpause</td><td>Altersklasse</td></tr>
+            <tr><td class="field">Umstellungspause</td>
+              <td>Abstand zwischen zwei Spielen <em>in derselben Halle</em></td>
+              <td>Grunddaten, je Altersklasse überschreibbar</td></tr>
+            <tr><td class="field">Mindestpause je Team</td>
+              <td>Pause zwischen zwei Spielen <em>derselben Mannschaft</em></td><td>Altersklasse</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="formula">Abstand von Anwurf zu Anwurf <span class="op">=</span> Belegung <span class="op">+</span> Umstellungspause
+
+<span class="cmt">Beispiel: 2 × 15 min + 3 min Halbzeitpause + 5 min Umstellung</span>
+<span class="res">= 38 min</span>  <span class="cmt">→ 09:00, 09:38, 10:16, 10:54 …</span></div>
+
+      <h3>Umstellungspause je Altersklasse</h3>
+      <p>
+        Der Wert aus den Grunddaten gilt als Vorgabe. Einzelne Altersklassen dürfen ihn überschreiben
+        &ndash; etwa eine F-Jugend, die separat auf eigenen Feldern spielt und mit 5 statt 10 Minuten
+        auskommt. Bei 8 Teams und 8-Minuten-Spielen macht das den Unterschied zwischen 560 und
+        420 Minuten Bedarf.
+      </p>
+
+      <div class="note info">
+        <span class="note-label">Geteilte Halle</span>
+        <p>Nutzen zwei Altersklassen dieselbe Halle, gilt dort die <strong>längere</strong> der beiden
+          Umstellungspausen. Eine kurz getaktete Altersklasse nimmt einer anderen also nicht die
+          Wechselzeit weg.</p>
+      </div>
+
+      <h3>Anwurfzeiten takten</h3>
+      <p>
+        Spielt eine Altersklasse auf mehreren Feldern, laufen die Felder ohne Takt auseinander:
+        Mindestpausen schieben einzelne Spiele nach hinten, und das trifft jedes Feld zu einem anderen
+        Zeitpunkt. Die Option <strong>Anwurfzeiten takten</strong> legt alle Anwürfe auf ein festes
+        Raster, sodass die Felder gemeinsam starten. Der Preis: Aufrunden kostet Hallenzeit.
+      </p>
+
+      <h3>Wann parallele Anwürfe rechnerisch möglich sind</h3>
+      <p>
+        Ein Team ist nach seinem Spiel für <em>Spielzeit + Mindestpause</em> gesperrt, aufgerundet auf
+        volle Rasterschritte. Für zwei parallele Spiele braucht es vier ausgeruhte Teams:
+      </p>
+      <div class="formula"><span class="cmt">benötigte Teams für durchgehende Parallelität</span>
+2 <span class="op">×</span> Anzahl Felder <span class="op">×</span> Sperrdauer in Rasterschritten</div>
+
+      <div class="note tip">
+        <span class="note-label">Merksatz</span>
+        <p>Bleibt ein Feld regelmäßig leer, liegt das fast immer an der <strong>Mindestpause je
+          Team</strong> im Verhältnis zur Teamzahl &ndash; nicht am Planer. Bei 7 Teams, 10-Minuten-Spielen
+          und 15 Minuten Pause wären 8 Teams nötig; mit 5 Minuten Pause reichen 4.</p>
+      </div>
+
+      <h3>Pause vor der Endrunde</h3>
+      <p>
+        Zwischen dem letzten Gruppenspiel und der Endrunde hält der Planer die <strong>Mindestpause je
+        Team</strong> ein, nicht nur die Umstellungspause. Wer sich qualifiziert, hat schließlich
+        gerade gespielt &ndash; und weil die Teilnehmer zu dem Zeitpunkt noch Platzhalter sind, würde
+        das sonst niemand durchsetzen.
+      </p>
+    </section>
+
+    <!-- ============================================ 15 -->
+    <section id="ko">
+      <h2><span class="num">16</span> Endrunden &amp; Platzierungsspiele</h2>
+      <div class="section-rule"></div>
+
+      <h3>Reiner KO-Modus</h3>
+      <ul>
+        <li>Die zugewiesenen Teams bilden in Reihenfolge der Zuweisung die Setzliste.</li>
+        <li>Ist die Teamzahl keine Zweierpotenz, wird mit <strong>Freilosen</strong> aufgefüllt.</li>
+        <li>Spätere Runden bekommen Platzhalter wie <em>Sieger Sp. 3</em>.</li>
+        <li>Die Bezeichnung wird automatisch gesetzt: <em>Viertelfinale</em>, <em>Halbfinale</em>,
+          <em>Finale</em>.</li>
+      </ul>
+
+      <h3>Endrunde bei „Gruppenphase + KO“</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Format</th><th>Erzeugte Spiele</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Überkreuz</td>
+              <td>Halbfinale <em>Sieger A – Zweiter B</em> und <em>Sieger B – Zweiter A</em>, danach
+                Platz 3 und Finale.</td></tr>
+            <tr><td class="field">Direktes Finale</td>
+              <td>Finale <em>Sieger A – Sieger B</em>, Platz 3 aus den Zweiten.</td></tr>
+            <tr><td class="field">Keine Endrunde</td><td>Nur die Gruppenphase.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Spiel um Platz 5 und Platz 7</h3>
+      <p>
+        Zusätzlich zum Spiel um Platz 3 und nur bei „Gruppenphase + KO“. Wer die Paarung bildet,
+        hängt an der Gruppenzahl:
+      </p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Spiel</th><th>Zwei Gruppen</th><th>Eine Gruppe</th><th>Braucht</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Platz 3</td><td>Verlierer der Halbfinals&nbsp;/ Zweite</td>
+              <td>Dritter &ndash; Vierter</td><td>4 Teams</td></tr>
+            <tr><td class="field">Platz 5</td><td>Dritter A &ndash; Dritter B</td>
+              <td>Fünfter &ndash; Sechster</td><td>je 3 bzw. 6 Teams</td></tr>
+            <tr><td class="field">Platz 7</td><td>Vierter A &ndash; Vierter B</td>
+              <td>Siebter &ndash; Achter</td><td>je 4 bzw. 8 Teams</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Mit allen drei Haken spielt in einem <strong>Achterfeld jede Mannschaft ihren Platz aus</strong>
+        &ndash; niemand scheidet nach der Gruppenphase aus. Genau dafür ist die Kombination gedacht,
+        etwa in der F-Jugend.
+      </p>
+      <p>
+        Reicht die Teamzahl nicht, wird das jeweilige Spiel <strong>übersprungen</strong> statt einen
+        unfüllbaren Platzhalter zu erzeugen: Bei Dreiergruppen entfällt Platz 7, bei Zweiergruppen
+        zusätzlich Platz 5. Beide hängen nur an den Gruppentabellen &ndash; beim Überkreuz-Format
+        können sie also parallel zu den Halbfinals laufen.
+      </p>
+
+      <div class="note warn">
+        <span class="note-label">Rechnen Sie die Zeit nach</span>
+        <p>
+          Jeder Haken ist ein zusätzliches Spiel im Zeitfenster. Acht Teams in einer Gruppe ergeben
+          28 Gruppenspiele, mit allen Platzierungsspielen 32. Bei 2&times;4&nbsp;Minuten und
+          6&nbsp;Minuten Umstellung sind das 448&nbsp;Minuten &ndash; auf zwei Feldern gut vier
+          Stunden. Passt das nicht, meldet der Planer die überzähligen Spiele, statt sie zu verwerfen.
+        </p>
+      </div>
+
+      <h3>Reihenfolge der Platzierungsspiele</h3>
+      <div class="formula">Platz 7  <span class="op">→</span>  Platz 5  <span class="op">→</span>  Platz 3  <span class="op">→</span>  Finale</div>
+      <p>
+        Jedes darf zeitgleich mit dem darunterliegenden anwerfen, aber nie davor. Das gilt auch, wenn
+        sie in verschiedenen Hallen liegen &ndash; sonst könnte ein Finale in der freien großen Halle
+        das Spiel um Platz 3 überholen.
+      </p>
+
+      <h3>Damit niemand dauernd dran ist</h3>
+      <p>
+        Zwei Felder, und die Altersklasse spielt gefühlt ohne Unterbrechung: Das ist der häufigste
+        Vorwurf an einen Turnierplan. Dagegen gibt es zwei Stellschrauben, die etwas <em>sehr</em>
+        Verschiedenes tun.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Mindestpause je Team</th><th>Pausenwunsch je Team</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Art</td><td><strong>Bedingung</strong></td><td><strong>Wunsch</strong></td></tr>
+            <tr><td class="field">Wird verletzt?</td><td>nie</td><td>wenn es nicht anders geht</td></tr>
+            <tr><td class="field">Zu hoch gesetzt</td>
+              <td>Spiele fallen aus dem Zeitfenster</td>
+              <td>nichts &ndash; der Wunsch wird dann verworfen</td></tr>
+            <tr><td class="field">Wirkung</td>
+              <td>Sperrt Zeiten</td>
+              <td>Sucht die früheste Zeit, zu der <em>beide</em> Mannschaften die Pause
+                  wirklich bekommen; sonst die beste erreichbare</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note tip">
+        <span class="note-label">Der Wunsch kostet nie ein Spiel</span>
+        <p>
+          Ein zurückgehaltenes Spiel kann in einem randvollen Fenster das letzte hinausdrängen.
+          Deshalb plant der Planer <strong>immer auch ein zweites Mal ohne den Wunsch</strong> und
+          vergleicht: Fällt mit Wunsch auch nur ein Spiel mehr aus &ndash; oder wird der Plan sogar
+          enger, weil sich der Wunsch nirgends einlösen ließ &ndash; gewinnt der Plan ohne. Eine
+          Gruppe, in der zwei Mannschaften nie aufeinandertreffen, ist schlimmer als ein dichter
+          Plan; die Tabelle wäre dann nicht mehr vergleichbar. Der Bericht sagt, wenn der Wunsch
+          verworfen wurde, und nennt den Grund.
+        </p>
+      </div>
+
+      <h4>Warum das Serien aufbricht</h4>
+      <p>
+        Der entscheidende Punkt ist nicht das Verschieben selbst, sondern <strong>was an die frei
+        gewordene Stelle rückt</strong>: eine Paarung, deren Mannschaften schon pausiert haben. So
+        wird aus „dieselben vier Teams viermal in Folge“ ein Wechsel.
+      </p>
+      <div class="formula">ohne Wunsch:  10:00  11:20  11:40  12:00  12:20   <span class="cmt">— vier Spiele am Stück</span>
+mit Wunsch:   10:00  11:00  11:40  12:20  13:00   <span class="cmt">— jedes Mal eine Runde Pause</span></div>
+      <p>
+        Gemessen an einem realen Siebenerfeld auf zwei Feldern (1&times;10&nbsp;min Spielzeit,
+        10&nbsp;min Umstellung, 10:00&ndash;14:00): ohne Wunsch stehen 13&nbsp;Spiele direkt hinter
+        einem anderen desselben Teams, mit einem Wunsch von 30&nbsp;Minuten nur noch 3 &ndash; bei
+        <em>allen</em> 21&nbsp;Paarungen und 20&nbsp;Minuten mehr Gesamtdauer.
+      </p>
+      <p>
+        Guter Startwert ist <strong>eine Feldrunde</strong>, also Spielzeit + Umstellungspause. Ein
+        deutlich höherer Wert bringt oft weniger, weil er sich nirgends einlösen lässt; der Planer
+        verwirft ihn dann und sagt es im Bericht.
+      </p>
+
+      <div class="note info">
+        <span class="note-label">Eine Untergrenze gilt immer</span>
+        <p>
+          Auch ohne Mindestpause bekommt eine Mannschaft nie weniger als die
+          <strong>Umstellungspause</strong> zwischen zwei eigenen Spielen. Sonst müsste sie bei zwei
+          parallelen Feldern ohne jede Unterbrechung vom einen aufs andere.
+        </p>
+      </div>
+
+      <h3>Wann es nicht am Planer liegt</h3>
+      <p>
+        Es gibt Aufstellungen, in denen <em>kein</em> Spielplan mehr Pause hergibt. Der Grund ist
+        eine simple Rechnung: Auf <span class="sc">F</span> Feldern sind gleichzeitig
+        <span class="sc">2&times;F</span> Mannschaften im Einsatz. Sollen die in der nächsten
+        Schiene alle pausieren, müssen dafür genug andere übrig sein.
+      </p>
+      <div class="formula">7 Teams, 2 Felder:  Schiene mit 2 Spielen  <span class="op">→</span>  4 Teams belegt, <span class="res">3 frei</span>
+                    <span class="op">→</span>  nächste Schiene: nur 1 Spiel möglich
+                    <span class="op">→</span>  es wechselt zwangsläufig 2 / 1 / 2 / 1 …</div>
+      <p>
+        Bei sieben Mannschaften auf zwei Feldern spielt also jede fast in jeder Runde &ndash; und
+        genau das fühlt sich nach „dauernd dran“ an. Mehr Felder helfen hier <strong>nicht</strong>:
+        Nach vier belegten Mannschaften sind nur noch drei frei, das dritte Feld bliebe leer.
+      </p>
+      <p>Was hilft, in dieser Reihenfolge:</p>
+      <ol>
+        <li><strong>Zeitfenster verlängern.</strong> Die wirksamste Schraube: Jede zusätzliche
+          Schiene ist eine Runde, in der jemand aussetzen kann.</li>
+        <li><strong>Spielzeit kürzen.</strong> Mehr Schienen im selben Fenster.</li>
+        <li><strong>Gruppe teilen.</strong> Sieben Mannschaften in zwei Gruppen (4 + 3) sind
+          6 + 3 = 9 Gruppenspiele statt 21, danach eine Platzierungsrunde &ndash; mit
+          <a href="#ko">Platz 3, 5 und 7</a> spielt trotzdem jede ihren Platz aus.</li>
+        <li><strong>Ein Feld weniger</strong> ist manchmal die Lösung: Weniger parallele Spiele
+          heißt längere Pausen, wenn dafür die Zeit reicht.</li>
+      </ol>
+
+      <h3>Gemeinsame Siegerehrung</h3>
+      <p>
+        Mit dem Häkchen <strong>Gemeinsame Siegerehrung</strong> wird die Endrunde erst geplant, wenn
+        alle so markierten Altersklassen <em>desselben Zeitfensters</em> so weit sind. Der Block
+        startet dann gemeinsam.
+      </p>
+      <div class="note info">
+        <span class="note-label">Maßgeblich ist das Zeitfenster</span>
+        <p>
+          Gruppiert wird nach <strong>Spieltag und Zeitfenster</strong>. Ein in Vor- und Nachmittag
+          geteilter Turniertag ergibt damit automatisch zwei getrennte Blöcke mit je eigener Ehrung.
+          Altersklassen, die zusammen geehrt werden sollen, brauchen also <em>exakt dasselbe</em>
+          Zeitfenster.
+        </p>
+      </div>
+
+      <h3>Automatisches Weiterrücken</h3>
+      <ul>
+        <li><em>Sieger Sp. N</em> und <em>Verlierer Sp. N</em> füllen sich, sobald Spiel N ein
+          Ergebnis hat.</li>
+        <li><em>Sieger Gruppe A</em> und <em>Zweiter Gruppe A</em> füllen sich, sobald
+          <strong>alle</strong> Spiele der Gruppe beendet sind.</li>
+      </ul>
+      <p>
+        Die Zuordnung läuft über eine unsichtbar mitgeführte Herkunft, nicht über den Text &ndash; Sie
+        können die Bezeichnung also gefahrlos umbenennen.
+      </p>
+
+      <div class="note warn">
+        <span class="note-label">Unentschieden im KO-Spiel</span>
+        <p>Bei Torgleichstand rückt das <strong>Heimteam</strong> weiter. Entscheidet ein
+          Siebenmeterwerfen, tragen Sie das Endergebnis entsprechend ein oder setzen das Team im
+          Spielplan von Hand.</p>
+      </div>
+    </section>
+
+    <!-- ============================================ 16 -->
+    <section id="tabelle">
+      <h2><span class="num">17</span> Tabellenberechnung</h2>
+      <div class="section-rule"></div>
+
+      <p>Die Tabelle wird bei jedem Aufruf neu berechnet.</p>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Ausgang</th><th class="num-col">Punkte</th></tr></thead>
+          <tbody>
+            <tr><td>Sieg</td><td class="num-col">2</td></tr>
+            <tr><td>Unentschieden</td><td class="num-col">1</td></tr>
+            <tr><td>Niederlage</td><td class="num-col">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Sortierkriterien</h3>
+      <p>
+        <strong>Punkte entscheiden immer zuerst.</strong> Was bei Punktgleichheit folgt, legen Sie in
+        den <a href="#grunddaten">Grunddaten</a> unter <em>Wertung bei Punktgleichheit</em> für das
+        ganze Turnier fest.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Direkter Vergleich zuerst <em>(Vorgabe)</em></th><th>Tordifferenz zuerst</th></tr></thead>
+          <tbody>
+            <tr><td class="field">1.</td><td>Punkte</td><td>Punkte</td></tr>
+            <tr><td class="field">2.</td><td><strong>Direkter Vergleich</strong></td><td>Tordifferenz</td></tr>
+            <tr><td class="field">3.</td><td>Tordifferenz</td><td>Erzielte Tore</td></tr>
+            <tr><td class="field">4.</td><td>Erzielte Tore</td><td><strong>Direkter Vergleich</strong></td></tr>
+            <tr><td class="field">5.</td><td>Teamname</td><td>Teamname</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Über jeder Tabelle im Frontend steht ein Satz, welche Regel gilt &ndash; damit am
+        Kampfgericht niemand raten muss.
+      </p>
+
+      <h3>Der direkte Vergleich bei drei und mehr Mannschaften</h3>
+      <p>
+        Bei zwei punktgleichen Teams ist die Sache klar: Wer das Spiel gegeneinander gewonnen hat,
+        steht vorne. Bei dreien gibt es die Frage „wer hat wen geschlagen“ so nicht mehr &ndash;
+        <em>A schlägt B, B schlägt C, C schlägt A</em> ist ein ganz normales Gruppenergebnis.
+      </p>
+      <p>
+        Aufgelöst wird das über eine <strong>Tabelle nur aus den Spielen der Gleichstehenden
+        untereinander</strong>: erst Punkte, dann Tordifferenz, dann erzielte Tore &ndash; alles nur
+        aus diesen Spielen. So schreibt es auch die Spielordnung vor.
+      </p>
+
+      <div class="note info">
+        <span class="note-label">Solange noch nicht alle gegeneinander gespielt haben</span>
+        <p>
+          Der direkte Vergleich greift erst, wenn <strong>jede</strong> Paarung innerhalb der
+          punktgleichen Gruppe gespielt ist. Vorher entscheidet die Tordifferenz. Eine laufende
+          Tabelle nach einem Argument zu sortieren, das es noch gar nicht gibt, wäre irreführend
+          &ndash; sie würde beim nächsten Ergebnis wieder umspringen.
+        </p>
+      </div>
+
+      <div class="note warn">
+        <span class="note-label">Der direkte Vergleich wirkt nie über Punkte hinweg</span>
+        <p>
+          Er ordnet ausschließlich <em>innerhalb</em> einer Gruppe punktgleicher Teams. Wer mehr
+          Punkte hat, steht vorne &ndash; auch wenn er das direkte Duell verloren hat.
+        </p>
+      </div>
+
+      <div class="note info">
+        <span class="note-label">Was einfließt</span>
+        <p>Nur beendete Spiele mit Gruppenzuordnung, bei denen <strong>beide</strong> Teams dieser
+          Gruppe angehören. Endrundenspiele und manuelle Spiele bleiben außen vor &ndash; die Endrunde
+          verfälscht die Gruppentabelle also nicht.</p>
+      </div>
+
+      <p>
+        Diese Sortierung bestimmt auch, wer als <em>Sieger Gruppe A</em> in die Endrunde einzieht.
+        <strong>Wenn Sie die Regel bei einer bereits abgeschlossenen Gruppe umstellen</strong>, wird
+        die Tabelle sofort neu sortiert &ndash; die Endrunden-Platzhalter aktualisieren sich aber erst,
+        wenn in dieser Altersklasse das nächste Ergebnis gespeichert wird. Am schnellsten geht das,
+        indem Sie im Reiter <em>Ergebnisse</em> ein beliebiges Ergebnis dieser Gruppe unverändert
+        erneut speichern.
+      </p>
+    </section>
+
+    <!-- ============================================ 17 -->
+    <section id="kollisionen">
+      <h2><span class="num">18</span> Terminkollisionen</h2>
+      <div class="section-rule"></div>
+
+      <p>
+        Der Gesamtplaner erzeugt keine Konflikte; die Prüfung greift vor allem nach manuellen
+        Änderungen.
+      </p>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Art</th><th>Bedingung</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Halle</td><td>Gleiche Halle, gleicher Tag, überlappende Zeit.</td></tr>
+            <tr><td class="field">Mannschaft</td><td>Ein Team in zwei überlappenden Spielen.</td></tr>
+            <tr><td class="field">Schiedsrichter</td><td>Ein Schiri in zwei überlappenden Spielen.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li>Eine rote Meldung oberhalb des Spielplans zählt die Fälle je Art auf.</li>
+        <li>Betroffene Zeilen sind rot hinterlegt; das <strong>⚠</strong> nennt beim Überfahren die Art.</li>
+      </ul>
+
+      <p>
+        Die Hallenprüfung braucht <strong>keine</strong> gesetzten Teams &ndash; auch offene Endrunden
+        mit Platzhaltern werden mitgeprüft.
+      </p>
+    </section>
+
+    <!-- ============================================ 18 -->
+    <section id="frontend">
+      <h2><span class="num">19</span> Ausgabe auf der Website</h2>
+      <div class="section-rule"></div>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Shortcode</th><th>Ausgabe</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sc">[ht_turnier id="1"]</span></td>
+              <td>Je Altersklasse Modus-Angabe, Tabellen und Spielplan.</td></tr>
+            <tr><td><span class="sc">[ht_spielplan id="1"]</span></td><td>Nur der Spielplan.</td></tr>
+            <tr><td><span class="sc">[ht_ergebnisse id="1"]</span></td><td>Nur beendete Spiele.</td></tr>
+            <tr><td><span class="sc">[ht_tabelle id="1"]</span></td><td>Nur die Tabellen.</td></tr>
+            <tr><td><span class="sc">[ht_ablaufplan id="1"]</span></td>
+              <td><strong>Ablaufplan:</strong> alle Spiele chronologisch in <em>einer</em> Liste,
+                über alle Hallen und Altersklassen hinweg.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Attribute</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Attribut</th><th>Beispiel</th><th>Gilt für</th><th>Hinweis</th></tr></thead>
+          <tbody>
+            <tr><td class="field">altersklasse</td><td><span class="sc">altersklasse="A-Jugend"</span></td>
+              <td>alle</td><td>Name wie angelegt, Groß-/Kleinschreibung egal.</td></tr>
+            <tr><td class="field">ac_id</td><td><span class="sc">ac_id="3"</span></td>
+              <td>alle</td><td>Filter über die interne ID, hat Vorrang.</td></tr>
+            <tr><td class="field">datum</td><td><span class="sc">datum="2026-09-05"</span></td>
+              <td>Nur dieser Spieltag. Nur beim Ablaufplan.</td></tr>
+            <tr><td class="field">halle</td><td><span class="sc">halle="Kreissporthalle"</span></td>
+              <td>Nur diese Halle &ndash; der Aushang fürs Kampfgericht. Nur beim Ablaufplan.</td></tr>
+            <tr><td class="field">sortierung</td><td><span class="sc">sortierung="ab"</span></td>
+              <td>Spielplan, Ergebnisse</td><td>Absteigend nach Spielnummer.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Was dargestellt wird</h3>
+      <ul>
+        <li><strong>Überarbeitung:</strong> Ist im Backend „Spielplan wird gerade überarbeitet“
+          gesetzt, steht über Spielplan, Ablaufplan und Übersicht ein Hinweis, und offene Spiele sind
+          rot markiert &ndash; siehe <a href="#spielplan">Kapitel&nbsp;8</a>.</li>
+        <li><strong>Ablaufplan:</strong> Nummer, Zeit, <strong>Altersklasse</strong>, Runde, Heim,
+          Ergebnis, Gast, Halle, Schiri. Bei mehrtägigen Turnieren mit Überschrift je Spieltag;
+          Spiele ohne Termin stehen am Ende unter <em>Noch ohne Termin</em> statt sich vorne
+          einzureihen.</li>
+        <li><strong>Spielplan:</strong> Nummer, Datum, Zeit, Runde, Heim, Ergebnis, Gast, Halle
+          &ndash; und <strong>Schiri</strong>, sobald mindestens ein Spiel besetzt ist. Ein Gespann
+          steht als <span class="sc">Müller / Schmidt</span> in einer Spalte; der volle Name
+          erscheint beim Überfahren. Plant ein Turnier keine Schiris, fehlt die Spalte ganz.</li>
+        <li><strong>Team-Logos</strong> vor dem Teamnamen.</li>
+        <li><strong>Offene Spiele</strong> zeigen den Platzhalter kursiv.</li>
+        <li><strong>Spielzeit-Angabe:</strong> Die Halbzeitpause erscheint nur, wenn es sie gibt.</li>
+      </ul>
+
+      <div class="note tip">
+        <span class="note-label">Empfohlener Aufbau</span>
+        <p>
+          Für die Halle eine Seite mit <span class="sc">[ht_ablaufplan id="1" halle="…"]</span> &ndash;
+          eine Liste, die von oben nach unten abgearbeitet wird.
+          Eine Übersichtsseite mit <span class="sc">[ht_turnier id="1"]</span> und je Altersklasse eine
+          Unterseite mit <span class="sc">[ht_spielplan id="1" altersklasse="…"]</span>. Für die
+          Anzeige in der Halle eignet sich
+          <span class="sc">[ht_ergebnisse id="1" sortierung="ab"]</span>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ 19 -->
+    <section id="probleme">
+      <h2><span class="num">20</span> Typische Probleme</h2>
+      <div class="section-rule"></div>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Beobachtung</th><th>Ursache und Lösung</th></tr></thead>
+          <tbody>
+            <tr><td>Spiele konnten nicht platziert werden.</td>
+              <td>Der Bericht rechnet Bedarf gegen Kapazität vor. Fenster verlängern, Halle zuweisen,
+                Spielzeit oder Umstellungspause kürzen.</td></tr>
+            <tr><td>Ein Spiel liegt in einer Halle, die nicht zugewiesen ist.</td>
+              <td>Nur bei Endrunden möglich: die Wunschhalle war belegt, der Planer ist ausgewichen und
+                hat es im Bericht vermerkt. Bei Gruppenspielen kann das nicht passieren.</td></tr>
+            <tr><td>Zwei Spiele wirken doppelt belegt, ohne Konfliktmeldung.</td>
+              <td>Die Altersklassen stehen auf <strong>verschiedenen Spieltagen</strong>. Datumsspalte
+                prüfen.</td></tr>
+            <tr><td>Ein Feld bleibt trotz Taktung leer.</td>
+              <td>Zu wenige Teams für die eingestellte Mindestpause &ndash; Rechnung in
+                <a href="#zeitraster">Kapitel&nbsp;15</a>.</td></tr>
+            <tr><td>Ein Team hat nur wenige Minuten Pause.</td>
+              <td>Der Planer unterschreitet die Mindestpause nie &ndash; sie steht also niedrig.
+                Wert in der Altersklasse prüfen.</td></tr>
+            <tr><td>Ergebnis lässt sich nicht durch Leeren entfernen.</td>
+              <td><strong>Zurücksetzen</strong> in der Zeile oder für die ganze Altersklasse nutzen
+                (<a href="#ergebnisse">Kapitel&nbsp;10</a>).</td></tr>
+            <tr><td>Nach dem Neugenerieren stehen Begegnungen doppelt.</td>
+              <td>Gespielte Partien werden nicht gelöscht. Spielplan der Altersklasse leeren und neu
+                generieren.</td></tr>
+            <tr><td>Die Endrunden liegen weit auseinander.</td>
+              <td>Häkchen <em>Gemeinsame Siegerehrung</em> bei allen betroffenen Altersklassen setzen
+                &ndash; sie brauchen dasselbe Zeitfenster.</td></tr>
+            <tr><td>Der Ergebnis-Link zeigt „Link ungültig“.</td>
+              <td>Der Link wurde neu erzeugt, gesperrt oder gelöscht &ndash; oder es ist keine Seite mit
+                dem Shortcode hinterlegt. Beides im Reiter <em>Ergebnisdienst</em> prüfen.</td></tr>
+            <tr><td>Ein Spiel taucht im Ergebnisdienst nicht auf.</td>
+              <td>Es gehört zu einer anderen Halle als der Link, seine Anwurfzeit ist noch mehr als
+                30 Minuten entfernt, oder die Teams stehen noch nicht fest (Platzhalter der Endrunde).</td></tr>
+            <tr><td>Ein manuelles Spiel fehlt in der Tabelle.</td>
+              <td>Manuelle Spiele haben keine Gruppenzuordnung und zählen nicht.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================ 20 -->
+    <section id="grenzen">
+      <h2><span class="num">21</span> Grenzen des Plugins</h2>
+      <div class="section-rule"></div>
+
+      <dl class="defs">
+        <div><dt>Schiedsrichter ohne festen Partner im Gespann</dt>
+          <dd>Ein Gespann ist ein <em>festes</em> Paar. Wechselnde Paarungen je Spiel bildet der
+            Planer nicht &ndash; wer mal so und mal so pfeift, wird als Einzelschiri geführt und die
+            Altersklasse auf „Einzel“ gestellt.</dd></div>
+        <div><dt>Schiri-Ansetzung nach Verein</dt>
+          <dd>Der Verein wird erfasst, aber nicht ausgewertet. Dass jemand nicht das eigene Team
+            pfeift, prüfen Sie im Spielplan von Hand.</dd></div>
+        <div><dt>Gesamtablaufplan im Frontend</dt>
+          <dd>Eine Ansicht über alle Hallen und Altersklassen folgt in <strong>Stufe&nbsp;3</strong>.
+            Bis dahin zeigt <span class="sc">[ht_spielplan]</span> je Altersklasse.</dd></div>
+        <div><dt>Platz 5 und Platz 7 im reinen KO-Modus</dt>
+          <dd>Dort kämen beide aus einer Verliererrunde und bräuchten einen zweiten Baum. Die Häkchen
+            wirken nur bei „Gruppenphase + KO“.</dd></div>
+        <div><dt>QR-Code für den Aushang</dt>
+          <dd>Der Aushang enthält die Adresse in großer Schrift und ein leeres Feld, aber keinen
+            erzeugten QR-Code. Einmalig mit einem Werkzeug Ihrer Wahl erzeugen und einkleben.</dd></div>
+        <div><dt>Siebenmeterwerfen</dt>
+          <dd>Kein eigenes Feld. Endergebnis eintragen oder die Folgerunde von Hand korrigieren.</dd></div>
+        <div><dt>Sperrfenster &amp; Pausen</dt>
+          <dd>Die Generierung legt Spiele lückenlos hintereinander. Mittagspausen setzen Sie
+            nachträglich über die Zeitbearbeitung mit <strong>Kaskade</strong>, oder Sie trennen den
+            Tag über zwei Zeitfenster.</dd></div>
+        <div><dt>Optimale Spielplanung</dt>
+          <dd>Der Planer wählt nachvollziehbar die früheste passende Lücke. Das Ergebnis ist
+            kollisionsfrei und dicht, aber nicht garantiert das kürzestmögliche Turnier.</dd></div>
+        <div><dt>Statusabhängige Anzeige</dt>
+          <dd>Der Turnierstatus steuert die Frontend-Ausgabe nicht.</dd></div>
+      </dl>
+
+      <footer>
+        <p>
+          Handball Turnierplaner &middot; Version 1.8.0 &middot; Dieses Handbuch beschreibt den
+          Funktionsstand der Plugin-Version 1.8.0. Nach einem Update genügt ein Aufruf des
+          WordPress-Backends, damit neue Datenbankfelder automatisch ergänzt werden &ndash; bestehende
+          Turnierdaten bleiben erhalten.
+        </p>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Scroll-spy: highlight the section currently in view.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+    if (!sections.length || !links.length) return;
+
+    var visible = {};
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0;
+      });
+
+      var bestId = null, best = -1;
+      sections.forEach(function (s) {
+        var v = visible[s.id] || 0;
+        if (v > best) { best = v; bestId = s.id; }
+      });
+
+      links.forEach(function (a) { a.classList.remove('is-current'); });
+      if (bestId && map[bestId] && best > 0) {
+        map[bestId].classList.add('is-current');
+      }
+    }, { rootMargin: '-10% 0px -70% 0px', threshold: [0, 0.25, 0.5, 1] });
+
+    sections.forEach(function (s) { io.observe(s); });
+  }());
+</script>

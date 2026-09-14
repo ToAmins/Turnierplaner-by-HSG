@@ -1,0 +1,17 @@
+# Zeilenenden: im Repository LF, beim Auschecken das, was das System erwartet.
+# Die Dateien liegen heute durchgehend als CRLF vor – der erste Commit
+# normalisiert sie einmalig, danach bleibt es ruhig.
+* text=auto
+
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+
+# Nicht ins Plugin-Paket: `git archive -o handball-turnierplaner.zip HEAD`
+# liefert so genau das, was auf den Server gehoert.
+/tools          export-ignore
+/docs           export-ignore
+/CLAUDE.md      export-ignore
+/README.md      export-ignore
+/.gitignore     export-ignore
+/.gitattributes export-ignore

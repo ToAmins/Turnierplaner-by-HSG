@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+
+# Betriebssystem
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+
+# Gebaute Plugin-Pakete (git archive / Zip fuer den Upload)
+*.zip

@@ -1,0 +1,162 @@
+/* Handball Turnierplaner – Ergebnisdienst (mobile first)
+   Große Tippziele und hoher Kontrast: bedient wird das am Kampfgericht,
+   oft im Stehen, mit einer Hand und bei schlechtem Hallenlicht. */
+
+.ht-svc {
+    --svc-ink:    #16202e;
+    --svc-soft:   #5a6678;
+    --svc-line:   #d8dee8;
+    --svc-bg:     #ffffff;
+    --svc-alt:    #f3f6fa;
+    --svc-accent: #10457e;
+    --svc-ok:     #1a6b43;
+    --svc-okbg:   #e8f5ee;
+    --svc-bad:    #a8241c;
+    --svc-badbg:  #fbecea;
+
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 12px 48px;
+    color: var(--svc-ink);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* ---- Kopf ---- */
+.ht-svc-head { padding: 18px 0 10px; border-bottom: 2px solid var(--svc-line); margin-bottom: 16px; }
+.ht-svc-head h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+.ht-svc-scope {
+    margin: 4px 0 0;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--svc-accent);
+}
+
+.ht-svc-h { font-size: 1.05rem; margin: 22px 0 8px; }
+.ht-svc-h-done { color: var(--svc-soft); }
+.ht-svc-hint, .ht-svc-empty { color: var(--svc-soft); font-size: .95rem; margin: 0 0 12px; }
+
+/* ---- Meldungen ---- */
+.ht-svc-note {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1px solid;
+    font-size: 1rem;
+}
+.ht-svc-note-ok  { background: var(--svc-okbg);  border-color: #a9d4be; color: var(--svc-ok); }
+.ht-svc-note-bad { background: var(--svc-badbg); border-color: #ebb9b3; color: var(--svc-bad); }
+
+/* ---- Spielkarte ---- */
+.ht-svc-card {
+    background: var(--svc-bg);
+    border: 1px solid var(--svc-line);
+    border-left: 4px solid var(--svc-accent);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 0 0 12px;
+}
+.ht-svc-card.is-done { border-left-color: var(--svc-ok); background: var(--svc-alt); }
+
+.ht-svc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: .8rem;
+    color: var(--svc-soft);
+    margin-bottom: 6px;
+}
+.ht-svc-no   { font-weight: 700; color: var(--svc-ink); }
+.ht-svc-time { font-variant-numeric: tabular-nums; }
+.ht-svc-tag  { font-weight: 600; color: var(--svc-accent); }
+
+.ht-svc-teams { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.ht-svc-team  { font-weight: 600; font-size: 1.05rem; }
+.ht-svc-team + .ht-svc-team::before { content: "gegen "; font-weight: 400; color: var(--svc-soft); }
+
+/* ---- Eingabe ---- */
+.ht-svc-entry { display: flex; align-items: center; gap: 8px; }
+.ht-svc-entry input {
+    width: 4.2rem;
+    padding: 12px 6px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid var(--svc-line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--svc-ink);
+}
+.ht-svc-entry input:focus { outline: none; border-color: var(--svc-accent); }
+.ht-svc-colon { font-size: 1.4rem; font-weight: 700; color: var(--svc-soft); }
+
+/* ---- Schaltflächen: mindestens 48 px hoch, mit Handschuhen bedienbar ---- */
+.ht-svc-btn {
+    display: inline-block;
+    min-height: 48px;
+    padding: 12px 20px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 6px;
+    background: var(--svc-accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ht-svc-btn:hover, .ht-svc-btn:focus { background: #0c3763; color: #fff; }
+.ht-svc-btn-go { width: 100%; margin: 8px 0 0; font-size: 1.15rem; min-height: 56px; }
+
+/* ---- Bestätigung ---- */
+.ht-svc-confirm {
+    border: 2px solid var(--svc-accent);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+}
+.ht-svc-confirm-lead { margin: 0 0 10px; color: var(--svc-soft); font-size: .95rem; }
+.ht-svc-pairing { margin: 0 0 6px; font-weight: 600; font-size: 1.1rem; }
+.ht-svc-vs      { color: var(--svc-soft); font-weight: 400; }
+.ht-svc-score {
+    margin: 6px 0;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.ht-svc-winner { margin: 0 0 4px; color: var(--svc-accent); font-weight: 600; }
+.ht-svc-back   { display: inline-block; margin-top: 12px; color: var(--svc-soft); font-size: .95rem; }
+
+/* ---- PIN ---- */
+.ht-svc-pin { display: flex; flex-direction: column; gap: 10px; max-width: 260px; }
+.ht-svc-pin label { font-weight: 600; }
+.ht-svc-pin input {
+    padding: 14px;
+    font-size: 1.6rem;
+    text-align: center;
+    letter-spacing: .3em;
+    border: 2px solid var(--svc-line);
+    border-radius: 6px;
+}
+.ht-svc-pin .ht-svc-btn { margin-left: 0; }
+
+/* ---- Dunkles Umfeld ---- */
+@media (prefers-color-scheme: dark) {
+    .ht-svc {
+        --svc-ink:  #e8ecf3;
+        --svc-soft: #9aa6ba;
+        --svc-line: #2b3442;
+        --svc-bg:   #161c26;
+        --svc-alt:  #1d2530;
+        --svc-accent:#6ba8e8;
+        --svc-ok:   #5fc28d;
+        --svc-okbg: #14271d;
+        --svc-bad:  #ee8079;
+        --svc-badbg:#2c1614;
+    }
+    .ht-svc-entry input, .ht-svc-pin input { background: #0f141c; color: var(--svc-ink); }
+    .ht-svc-btn { color: #0e1117; }
+    .ht-svc-btn:hover, .ht-svc-btn:focus { background: #8dc0f2; color: #0e1117; }
+}
