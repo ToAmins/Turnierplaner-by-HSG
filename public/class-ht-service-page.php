@@ -75,7 +75,8 @@ class HT_Service_Page {
 
         if (sanitize_key($_POST['ht_action'] ?? '') === 'pin') {
             $given = preg_replace('/\D/', '', (string)($_POST['pin'] ?? ''));
-            if (hash_equals($token['pin'], $given)) {
+            $error = HT_Results_Service::check_pin($token, $given);
+            if ($error === '') {
                 // Valid for the rest of the day on this device only.
                 setcookie(
                     HT_Results_Service::pin_cookie_name($token),
@@ -90,7 +91,7 @@ class HT_Service_Page {
                     . esc_url(HT_Results_Service::entry_url($token['token'])) . '">Weiter zu den Spielen</a></p>'
                 );
             }
-            $notice = $this->note('bad', 'PIN falsch.');
+            $notice = $this->note('bad', esc_html($error));
         }
 
         $body = $notice . '<form method="post" class="ht-svc-pin">'

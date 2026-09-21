@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Handball Turnierplaner** is a WordPress plugin (current version: 1.15.0) for organizing handball tournaments: teams, halls, age categories, groups, schedules, results, and frontend display via shortcodes.
+**Handball Turnierplaner** is a WordPress plugin (current version: 1.15.1) for organizing handball tournaments: teams, halls, age categories, groups, schedules, results, and frontend display via shortcodes.
 
 No build step. PHP is served by WordPress; JS/CSS are plain files with no bundler. To install, copy or symlink the plugin folder into `wp-content/plugins/` and activate it.
 
@@ -51,6 +51,8 @@ Added in 1.3.x – 1.5.x:
 A token is **not** protected by staying secret; a printed QR at the scorer's table never is. It is protected by what it can reach: `HT_Results_Service::matches_for()` is the single gate, and `save_score()` re-runs it via `get_match_for()` so a forged `match_id` in the POST cannot cross into another hall, another tournament, a placeholder match, or a match more than 30 minutes before throw-off. **Any new entry point must go through `get_match_for()`** — never trust the posted id.
 
 The page is deliberately JavaScript-free: sports halls have poor coverage, and a plain form either posts or shows an error. The PIN is carried in an HttpOnly cookie holding `hash_hmac(token|pin, wp_salt('auth'))`, so it never ends up in a URL or in browser history. No IP is logged — the token label already identifies the hall, and storing IPs would make this personal data for no operational gain.
+
+Two limits, both counted **per token in fixed windows** (the window is part of the transient key, so a count starts fresh instead of a re-set transient pushing its own expiry forward — the pre-1.15.1 rate limit did exactly that and promised "one minute" while locking for an hour): at most `RATE_LIMIT` (120) score writes per clock hour, and `PIN_MAX_FAILS` (10) wrong PINs per `PIN_WINDOW_MIN` (15) minutes via `check_pin()`. Per token rather than per device because no IP is stored; the accepted cost is that someone holding a link can block *new* PIN logins for one window, while devices that already carry the PIN cookie keep working. Both messages name the wall-clock time the window ends (`window_end()`). The PIN is stored in plain text on purpose — the printed sheet shows it next to the link.
 
 `HT_Database::venue_levels_for_phase()` returns the chain as **preference levels**, most specific first: phase override → knockout override → age category → every hall (duplicate levels collapsed). `find_slot()` walks them and stops at the first level that yields a slot, reporting a warning when it had to widen. **The chain ends at the age category's hall list** — that is a deliberate restriction, not a preference; an earlier version appended an "any hall" level and spilled group matches into a hall the organiser never assigned. This matters: a hall assigned to the final is a wish, not a reason to drop the match — an earlier version returned one flat list and silently lost a third-place match whose designated hall was fully booked.
 

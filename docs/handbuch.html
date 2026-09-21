@@ -1359,11 +1359,14 @@
           Sinnvoll, wenn ein Aushang abhandenkommt.</dd></div>
         <div><dt>Sperren</dt><dd>Setzt einen Link vorübergehend außer Kraft, ohne ihn zu löschen.</dd></div>
         <div><dt>PIN</dt><dd>Optional, nur Ziffern. Wird einmal je Gerät abgefragt und gilt dann bis
-          zum Tagesende.</dd></div>
+          zum Tagesende. Nach zehn falschen Eingaben ist die PIN-Abfrage für diesen Link bis zum
+          Ende der laufenden Viertelstunde gesperrt. Geräte, auf denen die PIN schon eingegeben
+          wurde, arbeiten dabei ungestört weiter.</dd></div>
         <div><dt>Protokoll</dt><dd>Zeigt, welcher Link wann welches Ergebnis eingetragen hat. Es wird
           bewusst <strong>keine IP-Adresse</strong> gespeichert &ndash; die Bezeichnung des Links sagt
           bereits, aus welcher Halle die Eingabe kam.</dd></div>
-        <div><dt>Begrenzung</dt><dd>Höchstens 120 Eingaben je Link und Stunde.</dd></div>
+        <div><dt>Begrenzung</dt><dd>Höchstens 120 Eingaben je Link und Stunde (zur vollen Stunde
+          geht es wieder bei null los). Die Seite nennt die Uhrzeit, ab der es weitergeht.</dd></div>
       </dl>
 
       <div class="note tip">

@@ -3,7 +3,7 @@
  * Plugin Name: Handball Turnierplaner
  * Plugin URI:  https://github.com/ToAmins/Turnierplaner-by-HSG
  * Description: Verwaltung und Anzeige von Handballturnieren mit Gruppenphase, KO-Runden und Ergebnispflege.
- * Version:     1.15.0
+ * Version:     1.15.1
  * Author:      Tom Kaminski (HSG Annen-Ruedinghausen)
  * Author URI:  https://github.com/ToAmins
  * License:     GPL v2 or later
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-define('HT_VERSION',    '1.15.0');
+define('HT_VERSION',    '1.15.1');
 define('HT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('HT_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('HT_PLUGIN_FILE', __FILE__);

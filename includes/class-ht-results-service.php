@@ -16,8 +16,14 @@ class HT_Results_Service {
     /** How early a match may be entered, relative to its throw-off. */
     private const EARLY_TOLERANCE_MIN = 30;
 
-    /** Entries allowed per token per hour. */
+    /** Entries allowed per token per clock hour. */
     private const RATE_LIMIT = 120;
+
+    /** Wrong PINs allowed per token within one lockout window. */
+    private const PIN_MAX_FAILS = 10;
+
+    /** Length of the PIN lockout window in minutes. */
+    private const PIN_WINDOW_MIN = 15;
 
     // -------------------------------------------------------------------------
     // Tokens
@@ -111,6 +117,33 @@ class HT_Results_Service {
         return is_string($given) && hash_equals(self::pin_proof($token), $given);
     }
 
+    /**
+     * Checks a typed PIN and counts wrong attempts per token in fixed windows.
+     *
+     * Counted per token, not per device: the service stores no IP addresses
+     * (see the class comment). The cost is that someone holding the link can
+     * lock out new logins for one window - devices that already carry the PIN
+     * cookie keep working, and that is every device at the scorer's table.
+     *
+     * @return string '' when the PIN is correct, otherwise a message for the user.
+     */
+    public static function check_pin(array $token, string $given): string {
+        $key   = self::window_key('ht_svc_pinfail_', $token, self::PIN_WINDOW_MIN);
+        $fails = (int)get_transient($key);
+
+        if ($fails >= self::PIN_MAX_FAILS) {
+            return 'Zu viele falsche PIN-Eingaben. Ab '
+                . self::window_end(self::PIN_WINDOW_MIN)
+                . ' Uhr ist wieder eine Eingabe möglich – oder bitte bei der Turnierleitung melden.';
+        }
+        if ($given !== '' && hash_equals($token['pin'], $given)) {
+            return '';
+        }
+
+        set_transient($key, $fails + 1, self::PIN_WINDOW_MIN * MINUTE_IN_SECONDS);
+        return 'PIN falsch.';
+    }
+
     // -------------------------------------------------------------------------
     // Matches
     // -------------------------------------------------------------------------
@@ -171,7 +204,9 @@ class HT_Results_Service {
         global $wpdb;
 
         if (!self::rate_ok($token)) {
-            return 'Zu viele Eingaben in kurzer Zeit. Bitte in einer Minute erneut versuchen.';
+            return 'Über diesen Link wurden in dieser Stunde schon ' . self::RATE_LIMIT
+                . ' Ergebnisse eingetragen. Ab ' . self::window_end(60)
+                . ' Uhr geht es weiter – bei Bedarf bitte bei der Turnierleitung melden.';
         }
 
         $match = self::get_match_for($token, $match_id);
@@ -202,12 +237,29 @@ class HT_Results_Service {
         return '';
     }
 
+    /**
+     * Fixed clock-hour window. The key carries the window, so the count starts
+     * fresh every hour. A single key re-set on each entry would push its own
+     * expiry forward and keep a busy hall locked long after the limit was hit.
+     */
     private static function rate_ok(array $token): bool {
-        $key   = 'ht_svc_rate_' . (int)$token['id'];
+        $key   = self::window_key('ht_svc_rate_', $token, 60);
         $count = (int)get_transient($key);
         if ($count >= self::RATE_LIMIT) return false;
         set_transient($key, $count + 1, HOUR_IN_SECONDS);
         return true;
+    }
+
+    /** Transient key for the current fixed window of $minutes. */
+    private static function window_key(string $prefix, array $token, int $minutes): string {
+        $slot = intdiv(time(), $minutes * MINUTE_IN_SECONDS);
+        return $prefix . (int)$token['id'] . '_' . $slot;
+    }
+
+    /** Local wall-clock time ("14:15") at which the current window ends. */
+    private static function window_end(int $minutes): string {
+        $len = $minutes * MINUTE_IN_SECONDS;
+        return wp_date('H:i', (intdiv(time(), $len) + 1) * $len);
     }
 
     /** Recent entries of a tournament, newest first. */
