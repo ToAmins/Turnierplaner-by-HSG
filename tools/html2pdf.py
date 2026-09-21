@@ -21,7 +21,7 @@ CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\c
 FOOTER = (
     '<div style="width:100%;font-family:Arial,sans-serif;font-size:7.5pt;'
     'color:#6B7789;padding:0 17mm;display:flex;justify-content:space-between;">'
-    '<span>Handball Turnierplaner &middot; Benutzerhandbuch 1.8.0</span>'
+    '<span>Handball Turnierplaner &middot; Benutzerhandbuch 1.15.1</span>'
     '<span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>'
     '</div>'
 )
