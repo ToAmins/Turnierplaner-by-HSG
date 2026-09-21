@@ -179,3 +179,7 @@ else:
     print("\n    Ueberkreuz korrekt: Sieger A gegen Zweiter B, Platz 3 vor dem Finale")
 
 print("\n" + ("ALLE PRUEFUNGEN BESTANDEN" if fail == 0 else "{} PROBLEM(E)".format(fail)))
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(1 if fail else 0)

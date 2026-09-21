@@ -323,3 +323,7 @@ check('Datei ohne Turnier wird abgelehnt',
 print()
 print('=' * 74)
 print('ALLE PRUEFUNGEN BESTANDEN' if not fails else 'FEHLGESCHLAGEN: ' + ' | '.join(fails))
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(1 if fails else 0)

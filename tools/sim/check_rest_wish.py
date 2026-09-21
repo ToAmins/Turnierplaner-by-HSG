@@ -245,3 +245,7 @@ check('harte Mindestpause bleibt fuehrend', d0['short'] >= 20, '%d min' % d0['sh
 print()
 print('=' * 116)
 print('ALLE PRUEFUNGEN BESTANDEN' if not fails else 'FEHLGESCHLAGEN: ' + ' | '.join(fails))
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(1 if fails else 0)

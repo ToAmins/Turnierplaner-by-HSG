@@ -352,3 +352,7 @@ check('"Sp. 5" verbiegt nicht die 51 gleich mit', c['away_placeholder'] == 'Sieg
 print()
 print('=' * 76)
 print('ALLE PRUEFUNGEN BESTANDEN' if not fails else 'FEHLGESCHLAGEN: ' + ' | '.join(fails))
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(1 if fails else 0)

@@ -1,8 +1,10 @@
 """Reproduziert den F-Jugend-Fall und prueft, ob mehr Parallelitaet
 ueberhaupt moeglich waere oder ob eine harte Bedingung sie verhindert."""
 from collections import defaultdict
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sim"))
 from sim_scheduler import build_round_robin, MIN, hhmm
-from run_sim4 import plan_grid
+from check_grid_group_ko import plan_grid
 
 TEAMS = 7
 DUR, REST, CHG = 10, 15, 5

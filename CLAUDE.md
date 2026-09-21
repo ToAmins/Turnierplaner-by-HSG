@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 No build step. PHP is served by WordPress; JS/CSS are plain files with no bundler. To install, copy or symlink the plugin folder into `wp-content/plugins/` and activate it.
 
-**There is no PHP binary on the dev machine.** The plugin folder is a git repository (branch `main`, history starts at 1.15.0); `_backup/` next to it holds the snapshots from before version control. Verify with the tooling in `tools/`, described under *Verification*.
+**There is no PHP binary on the dev machine** — syntax is checked by GitHub Actions (`.github/workflows/ci.yml`, `php -l` on 8.0–8.4) on every push. The plugin folder is a git repository (branch `main`, history starts at 1.15.0); `_backup/` next to it holds the snapshots from before version control. Verify with the tooling in `tools/`, described under *Verification*.
 
 **The repository is public** at <https://github.com/ToAmins/Turnierplaner-by-HSG>. Keep machine names, share paths, tokens and anything else internal out of every tracked file, this one included - the dev environment is described in general terms on purpose.
 
@@ -120,7 +120,7 @@ Chronological numbering keeps the invariants the old order gave for free: a prer
 
 The candidate instants are the window start and each blocking interval's release. **Those alone are not enough** for the fallback's alternatives: once a field is free for the rest of the day there are no further releases, so `feasible_starts()` additionally offers `first + k × (duration + changeover)`.
 
-There is a hard structural limit worth knowing before chasing a scheduling bug: on `F` fields `2F` teams are busy at once, so a category of `n` teams has `n - 2F` free for the next slot. At `n = 7, F = 2` that is 3 — one match — and the schedule alternates 2/1/2/1 by necessity. More fields do not help there. The levers are the time window, the game length and the group size; `run_spread_sim.py` computes this.
+There is a hard structural limit worth knowing before chasing a scheduling bug: on `F` fields `2F` teams are busy at once, so a category of `n` teams has `n - 2F` free for the next slot. At `n = 7, F = 2` that is 3 — one match — and the schedule alternates 2/1/2/1 by necessity. More fields do not help there. The levers are the time window, the game length and the group size; `tools/sim/check_rest_spread.py` computes this, `tools/analysis/parallel_capacity.py` explains it.
 
 `sync_start` snaps candidate times up to a grid (duration + changeover) anchored at the age category's window start, so parallel fields throw off together.
 
@@ -214,14 +214,16 @@ The running order groups by day only when the tournament spans more than one, an
 
 ## Verification
 
-No PHP binary and no test framework. Everything lives in `tools/`, which `.gitattributes` keeps out of the plugin zip:
+No PHP binary locally and no PHP test framework. GitHub Actions runs everything below plus `php -l` against PHP 8.0–8.4 on every push; a red badge in the README means one of them failed. Everything lives in `tools/` (overview in `tools/README.md`), which `.gitattributes` keeps out of the plugin zip together with `.github/`:
 
 ```bash
-python tools/phpcheck.py $(find . -name '*.php')    # bracket balance, unterminated strings
+python tools/phpcheck.py $(git ls-files '*.php')    # bracket balance, unterminated strings
 python tools/ctrlcheck.py                           # stray control characters
 node --check admin/js/ht-admin.js
-cd tools/sim && for f in run_*.py; do python "$f" | tail -1; done
+python tools/sim/run_all.py                         # every check_*.py, exit 1 on any failure
 ```
+
+Every `tools/sim/check_*.py` must end with `sys.exit(1 if fails else 0)` under `if __name__ == '__main__'` — the runner and CI read the exit code, not the printed verdict. Scripts that explain or compare rather than assert belong in `tools/analysis/`, not in `tools/sim/`.
 
 `phpcheck.py` catches what splicing and hand-editing actually break. `ctrlcheck.py` exists because a patch applied through a shell heredoc once wrote a regex `\b` into PHP as a literal backspace byte — invisible in every editor and in `sed` output, found only by scanning for bytes below 0x20.
 
@@ -231,15 +233,15 @@ cd tools/sim && for f in run_*.py; do python "$f" | tail -1; done
 
 | Mirror | What it checks |
 |---|---|
-| `sim_scheduler.py`, `run_sim.py` … `run_sim5.py` | placement: collision freedom, minimum rest, hall rotation, KO prerequisites, grid alignment, backfilling. `run_sim3` is the regression test for the forward-only hall pointer; `run_sim5` is an explanatory printout, not a test |
-| `sim_referees.py`, `run_ref_sim.py`, `run_ref_edge.py` | referee assignment over a full day; edge cases (no crew cleared, partial availability, scarcity ordering, soft rest, one person for two parallel matches) |
-| `run_numbering.py` | chronological numbering against the old round-major order |
-| `run_replan_sim.py` | `seed_state()`, per-category re-plan and `renumber()` |
-| `run_wish_sim.py`, `run_spread_sim.py`, `compare_strategies.py`, `compare2.py` | the team rest wish (1.13.1) and the bake-off that chose it over pure scoring |
-| `run_tiebreak_sim.py` | standings on real results: block boundary, circular tie, incomplete block |
-| `run_backup_sim.py` | the backup round trip and its edge cases |
+| `sim_scheduler.py`, `check_placement.py`, `check_capacity_ko.py`, `check_backfill.py`, `check_grid_group_ko.py` | placement: collision freedom, minimum rest, hall rotation, KO prerequisites, grid alignment, backfilling. `check_backfill` is the regression test for the forward-only hall pointer |
+| `sim_referees.py`, `check_referees.py`, `check_referees_edge.py` | referee assignment over a full day; edge cases (no crew cleared, partial availability, scarcity ordering, soft rest, one person for two parallel matches) |
+| `check_numbering.py` | chronological numbering against the old round-major order |
+| `check_replan.py` | `seed_state()`, per-category re-plan and `renumber()` |
+| `check_rest_wish.py`, `check_rest_spread.py` | the team rest wish (1.13.1); the bake-off that chose it over pure scoring is in `tools/analysis/rest_wish_strategies.py` and `rest_wish_floor.py` |
+| `check_tiebreak.py` | standings on real results: block boundary, circular tie, incomplete block |
+| `check_backup.py` | the backup round trip and its edge cases |
 
-Mirror any change to `find_slot` / `book` / `earliest_fit` in the relevant script and re-run. Two lessons are baked into these: build fixtures **with the same greedy placement** (hand-timed ones are invalid — with four teams on one court no ordering avoids back-to-back appearances), and measure **what the algorithm optimises** (`run_spread_sim.py` counts minutes below the wish, not "longest run", which never moves when every team plays every slot). When a run reports unplaced matches, **check capacity first** (`matches × (duration + changeover)` against `window × halls`); most "failures" have been over-subscribed test scenarios, not bugs.
+Mirror any change to `find_slot` / `book` / `earliest_fit` in the relevant script and re-run. Two lessons are baked into these: build fixtures **with the same greedy placement** (hand-timed ones are invalid — with four teams on one court no ordering avoids back-to-back appearances), and measure **what the algorithm optimises** (`check_rest_spread.py` counts minutes below the wish, not "longest run", which never moves when every team plays every slot). When a run reports unplaced matches, **check capacity first** (`matches × (duration + changeover)` against `window × halls`); most "failures" have been over-subscribed test scenarios, not bugs.
 
 End-to-end verification is manual in a WordPress install: copy the folder in, load the backend (migration runs automatically), confirm the existing test tournament is unchanged, and enable `WP_DEBUG`.
 
@@ -257,6 +259,8 @@ End-to-end verification is manual in a WordPress install: copy the folder in, lo
 - **Team rest wish (done, 1.13.0, reworked 1.13.1)** — `rest_target_minutes`, wish-as-hard-rest first pass, changeover floor, two-pass guard on count *and* density.
 - **Tiebreaks (done, 1.14.0)** — `ht_tournaments.tiebreak`, head-to-head mini-table, note above every frontend table.
 - **Running-tournament edits (done, 1.15.0)** — manual matches with a group, revision notice, played pairings skipped on re-plan; tools moved into the repository.
+- **Hardening (done, 1.15.1)** — PIN attempt limit, fixed-window rate limit, CI (`php -l` 8.0–8.4 plus `tools/`), `tools/sim` split into asserting checks and `tools/analysis`.
+- **Next** — tests against the PHP itself (PHPUnit with the WordPress test suite), starting with `HT_Standings` and `HT_Results_Service`, which have the fewest WordPress dependencies.
 - **Stage 3** — `[ht_ablaufplan]` ships the **list** view (1.11.0); the time-grid view (rows = time, columns = halls) is still open.
 
 ## Scheduling decisions already tried and rejected
@@ -269,4 +273,4 @@ Do not re-introduce these without new information:
 
 ## Auditing a live schedule
 
-`tools/audit2.py` parses a schedule copied from the frontend and reports hall occupancy, per-team attendance vs. playing time, rest gaps, hall changes and matches per team. It found the changeover-only bug above. When a team shows a suspiciously short gap, check the age category's `min_rest_minutes` first — the scheduler cannot undercut it, so a short gap always means the setting is low, not that the planner failed.
+`tools/analysis/audit_whc2026.py` parses a schedule copied from the frontend and reports hall occupancy, per-team attendance vs. playing time, rest gaps, hall changes and matches per team. It found the changeover-only bug above. When a team shows a suspiciously short gap, check the age category's `min_rest_minutes` first — the scheduler cannot undercut it, so a short gap always means the setting is low, not that the planner failed.

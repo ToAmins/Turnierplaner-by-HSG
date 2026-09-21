@@ -1,0 +1,51 @@
+name: Prüfungen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    name: PHP ${{ matrix.php }} – Syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.0', '8.1', '8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+      - name: php -l für jede PHP-Datei
+        run: |
+          rc=0
+          for f in $(git ls-files '*.php'); do
+            php -l "$f" > /dev/null || rc=1
+          done
+          exit $rc
+
+  checks:
+    name: Algorithmen, Steuerzeichen, JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Steuerzeichen
+        run: python tools/ctrlcheck.py
+      - name: Klammern und Zeichenketten
+        run: python tools/phpcheck.py $(git ls-files '*.php')
+      - name: JavaScript-Syntax
+        run: node --check admin/js/ht-admin.js
+      - name: Algorithmus-Prüfungen (tools/sim)
+        run: python tools/sim/run_all.py

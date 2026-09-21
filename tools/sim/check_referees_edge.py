@@ -91,3 +91,7 @@ check('Gespann mit nur einem Freigegebenen faellt raus', u == [[3, 4]], str(u))
 print()
 print('=' * 62)
 print('ALLE RANDFAELLE BESTANDEN' if not fails else 'FEHLGESCHLAGEN: ' + ' | '.join(fails))
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(1 if fails else 0)

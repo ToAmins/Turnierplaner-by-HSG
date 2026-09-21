@@ -110,3 +110,7 @@ if len(old_u) <= len(new_u):
     fail += 1
 
 print("\n" + ("REGRESSION BEHOBEN" if fail == 0 else f"{fail} PROBLEM(E)"))
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(1 if fail else 0)

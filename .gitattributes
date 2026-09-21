@@ -10,6 +10,7 @@
 # Nicht ins Plugin-Paket: `git archive -o handball-turnierplaner.zip HEAD`
 # liefert so genau das, was auf den Server gehoert.
 /tools          export-ignore
+/.github        export-ignore
 /docs           export-ignore
 /CLAUDE.md      export-ignore
 /README.md      export-ignore

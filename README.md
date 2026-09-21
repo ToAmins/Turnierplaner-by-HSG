@@ -6,6 +6,7 @@ Tabelle, die sich während des Turniers von selbst aktualisiert.
 ![Lizenz GPL v2](https://img.shields.io/badge/Lizenz-GPL%20v2%2B-blue)
 ![WordPress-Plugin](https://img.shields.io/badge/WordPress-Plugin-21759b)
 ![PHP 8](https://img.shields.io/badge/PHP-8.0%2B-777bb4)
+[![Prüfungen](https://github.com/ToAmins/Turnierplaner-by-HSG/actions/workflows/ci.yml/badge.svg)](https://github.com/ToAmins/Turnierplaner-by-HSG/actions/workflows/ci.yml)
 
 Ein Klick plant das **komplette** Turnier: alle Altersklassen, alle Hallen, alle Felder – ohne dass
 sich zwei Spiele, zwei Mannschaften oder zwei Schiedsrichter in die Quere kommen. Ein zweiter Klick
@@ -156,13 +157,21 @@ Shortcode auf eine Seite, fertig. Wer lieber in Ruhe nachliest: das
 
 Voraussetzungen: WordPress und PHP 8.0 oder neuer.
 
-**Als Paket:** unter *Plugins → Installieren → Plugin hochladen* das Zip einspielen.
+**Als Paket:** die `handball-turnierplaner.zip` der neuesten Version unter
+[Releases](https://github.com/ToAmins/Turnierplaner-by-HSG/releases/latest) herunterladen und unter
+*Plugins → Installieren → Plugin hochladen* einspielen.
 
 **Von Hand:** den Ordner nach `wp-content/plugins/handball-turnierplaner/` kopieren und im Backend
 aktivieren.
 
 Die Datenbank wird beim ersten Aufruf nach jedem Versionssprung automatisch nachgezogen – es gibt
 keinen Migrationsknopf, den man vergessen könnte.
+
+### Datenschutz
+
+Spielplan und Ablaufplan zeigen die Nachnamen der eingeteilten Schiedsrichter öffentlich an. Holt
+dafür vorab das Einverständnis eurer Schiris ein – oder plant ohne Schiri-Einteilung, dann bleibt
+die Spalte im Frontend verborgen. Der Ergebnisdienst speichert keine IP-Adressen.
 
 ---
 
@@ -183,21 +192,21 @@ das Zip enthält genau das, was auf den Server gehört.
 
 ### Entwicklung
 
-Es gibt keinen Build-Schritt und kein PHP auf dem Entwicklungsrechner. Geprüft wird mit:
+Es gibt keinen Build-Schritt. Bei jedem Push prüft GitHub Actions die PHP-Syntax gegen PHP 8.0
+bis 8.4 und führt die Prüfungen aus `tools/` aus. Lokal geht das so:
 
 ```bash
-python tools/phpcheck.py $(find . -name '*.php')    # Klammern und Zeichenketten
+python tools/phpcheck.py $(git ls-files '*.php')    # Klammern und Zeichenketten
 python tools/ctrlcheck.py                           # Steuerzeichen
 node --check admin/js/ht-admin.js                   # JavaScript-Syntax
+python tools/sim/run_all.py                         # Algorithmus-Prüfungen
 ```
 
-`tools/sim/` enthält Python-Spiegel der Algorithmen – Planer, Schiedsrichter-Zuteilung,
-Nummerierung, Einzellauf, Pausenwunsch, Tabellenwertung, Sicherung. Jede `run_*.py` endet mit
-`ALLE PRUEFUNGEN BESTANDEN` oder nennt, was fehlschlägt:
-
-```bash
-cd tools/sim && for f in run_*.py; do python "$f" | tail -1; done
-```
+`tools/sim/` bildet die Algorithmen in Python nach – Planer, Schiedsrichter-Zuteilung,
+Nummerierung, Einzellauf, Pausenwunsch, Tabellenwertung, Sicherung – und rechnet sie an
+Szenarien aus echten Turnieren durch. Das ist ehrlicherweise kein Ersatz für Tests gegen den
+PHP-Code selbst; die sind der nächste Schritt. Was welche Prüfung abdeckt, steht in
+[`tools/README.md`](tools/README.md).
 
 Das PDF-Handbuch entsteht aus der HTML-Fassung über die installierte Chrome-Instanz:
 
