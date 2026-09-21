@@ -14,9 +14,9 @@ Handy, wann ihr Kind dran ist.
 
 ![Ablaufplan im Frontend](docs/screenshots/ablaufplan.png)
 
-Entstanden ist das Plugin für das Turnierwochenende der HSG Annen-Rüdinghausen – drei Tage, ein
-gutes Dutzend Altersklassen, zwei Hallen, drei Felder. Wer so etwas schon einmal in einer
-Tabellenkalkulation geplant hat, weiß, warum.
+Entstanden ist das Plugin für das Turnierwochenende der HSG Annen-Rüdinghausen – drei Tage, von den
+Mixed-Senioren am Freitagabend bis zur F-Jugend am Sonntag, auf drei Feldern in zwei Hallen. Wer so
+etwas schon einmal in einer Tabellenkalkulation geplant hat, weiß, warum.
 
 ---
 
