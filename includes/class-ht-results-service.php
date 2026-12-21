@@ -25,6 +25,41 @@ class HT_Results_Service {
     /** Length of the PIN lockout window in minutes. */
     private const PIN_WINDOW_MIN = 15;
 
+    /** Shortest PIN that may be stored. */
+    public const PIN_MIN_LEN = 6;
+
+    /** Days a link keeps working after the tournament's last day. */
+    public const VALID_DAYS_AFTER_END = 2;
+
+    // -------------------------------------------------------------------------
+    // Validity
+    // -------------------------------------------------------------------------
+
+    /**
+     * Last day on which a link of this tournament still works: the final match
+     * day plus a short grace period for corrections that only surface the
+     * morning after. A tournament without dates never expires — there is
+     * nothing to count from.
+     */
+    public static function expires_on(array $tournament): ?string {
+        $last = !empty($tournament['date_end'])
+            ? $tournament['date_end']
+            : (string)($tournament['date_start'] ?? '');
+        if ($last === '') return null;
+
+        $ts = strtotime($last . ' +' . self::VALID_DAYS_AFTER_END . ' days');
+        return $ts ? date('Y-m-d', $ts) : null;
+    }
+
+    /** True once that grace period has passed. */
+    public static function expired(array $token): bool {
+        $tournament = HT_Database::get_tournament((int)$token['tournament_id']);
+        if (!$tournament) return false;
+
+        $until = self::expires_on($tournament);
+        return $until !== null && current_time('Y-m-d') > $until;
+    }
+
     // -------------------------------------------------------------------------
     // Tokens
     // -------------------------------------------------------------------------
@@ -41,9 +76,18 @@ class HT_Results_Service {
         ), ARRAY_A) ?: [];
     }
 
-    /** Looks a token up by its secret value. Returns null when unusable. */
-    public static function find_token(string $token): ?array {
+    /**
+     * Looks a token up by its secret value. Returns null when unusable, and
+     * sets $reason to 'unknown', 'blocked' or 'expired' — the public page says
+     * something different for each, and this is the one place that knows which
+     * applies without asking the database twice.
+     *
+     * Every caller that ignores $reason is still safe: an unusable token is
+     * null here, whatever the reason.
+     */
+    public static function find_token(string $token, ?string &$reason = null): ?array {
         global $wpdb;
+        $reason = 'unknown';
 
         $token = trim($token);
         if ($token === '' || !preg_match('/^[a-f0-9]{16,64}$/i', $token)) return null;
@@ -53,19 +97,27 @@ class HT_Results_Service {
             $token
         ), ARRAY_A);
 
-        if (!$row || empty($row['active'])) return null;
+        if (!$row) return null;
+        if (empty($row['active'])) { $reason = 'blocked'; return null; }
+        if (self::expired($row))   { $reason = 'expired'; return null; }
+
+        $reason = '';
         return $row;
     }
 
+    /** Creates a link. Returns 0 — and writes nothing — when the PIN is too short. */
     public static function create_token(int $tournament_id, string $label, ?int $venue_id, string $pin = ''): int {
         global $wpdb;
+
+        if (self::pin_problem($pin) !== '') return 0;   // judged before stripping
+        $pin = preg_replace('/\D/', '', $pin);
 
         $wpdb->insert("{$wpdb->prefix}ht_result_tokens", [
             'tournament_id' => $tournament_id,
             'token'         => bin2hex(random_bytes(16)),
             'label'         => sanitize_text_field($label),
             'venue_id'      => $venue_id ?: null,
-            'pin'           => preg_replace('/\D/', '', $pin),
+            'pin'           => $pin,
             'active'        => 1,
             'created_at'    => current_time('mysql'),
         ]);
@@ -100,6 +152,54 @@ class HT_Results_Service {
     // -------------------------------------------------------------------------
     // PIN
     // -------------------------------------------------------------------------
+
+    /**
+     * Says why a PIN may not be stored, '' when it is fine. No PIN at all stays
+     * allowed — a link for a hall nobody can reach does not need one.
+     *
+     * The minimum length is what makes the attempt limit below hold. That limit
+     * reads a transient and writes it back as two steps, so requests arriving
+     * together can slip past it; a PIN wide enough that guessing is hopeless
+     * even then is cheaper and more reliable than locking the counter.
+     */
+    public static function pin_problem(string $pin): string {
+        $raw    = trim($pin);
+        $digits = preg_replace('/\D/', '', $raw);
+
+        if ($raw === '') return '';
+        if ($digits === '') {
+            // Not just pedantry: stripping would turn "Hallo" into no PIN at all,
+            // and the link would go out believing it is protected.
+            return 'Die PIN darf nur aus Ziffern bestehen.';
+        }
+        if (strlen($digits) < self::PIN_MIN_LEN) {
+            return 'Die PIN braucht mindestens ' . self::PIN_MIN_LEN . ' Ziffern.';
+        }
+        return '';
+    }
+
+    /** True for a stored PIN that would no longer be accepted today. */
+    public static function pin_weak(array $token): bool {
+        return (string)$token['pin'] !== '' && self::pin_problem((string)$token['pin']) !== '';
+    }
+
+    /**
+     * Sets or clears the PIN of an existing link, keeping the link itself.
+     * Returns '' on success.
+     *
+     * Every device that already passed the old PIN is logged out by this: the
+     * cookie proves `token|pin`, so changing the PIN invalidates it.
+     */
+    public static function set_pin(int $id, string $pin): string {
+        global $wpdb;
+
+        $problem = self::pin_problem($pin);
+        if ($problem !== '') return $problem;
+
+        $digits = preg_replace('/\D/', '', trim($pin));
+        $wpdb->update("{$wpdb->prefix}ht_result_tokens", ['pin' => $digits], ['id' => $id]);
+        return '';
+    }
 
     public static function pin_cookie_name(array $token): string {
         return 'ht_svc_' . (int)$token['id'];

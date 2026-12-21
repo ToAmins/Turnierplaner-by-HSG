@@ -240,6 +240,8 @@
     display: inline-block; background: #fde8e8; color: #b32d2e;
     border: 1px solid #f5c6c6; border-radius: 3px; padding: 0 6px; font-size: 11px;
 }
+.ht-pin-set { margin-top: 6px; white-space: nowrap; }
+.ht-pin-set input[type="text"] { width: 90px; font-family: monospace; }
 .ht-aushang {
     border: 2px solid #16202e; border-radius: 6px; padding: 24px 28px;
     margin: 18px 0 0; max-width: 620px; background: #fff;

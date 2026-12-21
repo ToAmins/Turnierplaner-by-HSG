@@ -35,6 +35,7 @@ class HT_Admin {
         add_action('admin_post_ht_reset_results_by_ac',     [$this, 'handle_reset_results_by_ac']);
         add_action('admin_post_ht_create_token',            [$this, 'handle_create_token']);
         add_action('admin_post_ht_regen_token',             [$this, 'handle_regen_token']);
+        add_action('admin_post_ht_set_pin',                 [$this, 'handle_set_pin']);
         add_action('admin_post_ht_toggle_token',            [$this, 'handle_toggle_token']);
         add_action('admin_post_ht_delete_token',            [$this, 'handle_delete_token']);
         add_action('admin_post_ht_save_service_page',       [$this, 'handle_save_service_page']);
@@ -743,13 +744,35 @@ class HT_Admin {
     public function handle_create_token(): void {
         $this->check_nonce('ht_create_token');
         $tid = (int)$_POST['tournament_id'];
+        $pin = (string)($_POST['pin'] ?? '');
+
+        $problem = HT_Results_Service::pin_problem($pin);
+        if ($problem !== '') {
+            $this->flash('error', $problem . ' Der Link wurde nicht angelegt.');
+            $this->redirect('ht-tournament-new', $tid, 'service', 'pin=short');
+        }
+
         HT_Results_Service::create_token(
             $tid,
             sanitize_text_field($_POST['label'] ?? ''),
             !empty($_POST['venue_id']) ? (int)$_POST['venue_id'] : null,
-            (string)($_POST['pin'] ?? '')
+            $pin
         );
         $this->redirect('ht-tournament-new', $tid, 'service');
+    }
+
+    public function handle_set_pin(): void {
+        $this->check_nonce('ht_set_pin');
+        $tid = (int)$_POST['tournament_id'];
+
+        $problem = HT_Results_Service::set_pin((int)$_POST['id'], (string)($_POST['pin'] ?? ''));
+        $this->flash(
+            $problem !== '' ? 'error' : 'success',
+            $problem !== ''
+                ? $problem . ' Die bisherige PIN gilt weiter.'
+                : 'PIN geändert. Geräte, die bisher angemeldet waren, fragen sie beim nächsten Aufruf neu ab.'
+        );
+        $this->redirect('ht-tournament-new', $tid, 'service', 'pin=set');
     }
 
     public function handle_regen_token(): void {

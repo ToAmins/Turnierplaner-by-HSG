@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Handball Turnierplaner** is a WordPress plugin (current version: 1.15.1) for organizing handball tournaments: teams, halls, age categories, groups, schedules, results, and frontend display via shortcodes.
+**Handball Turnierplaner** is a WordPress plugin (current version: 1.15.2) for organizing handball tournaments: teams, halls, age categories, groups, schedules, results, and frontend display via shortcodes.
 
 No build step. PHP is served by WordPress; JS/CSS are plain files with no bundler. To install, copy or symlink the plugin folder into `wp-content/plugins/` and activate it.
 
@@ -51,6 +51,10 @@ Added in 1.3.x – 1.5.x:
 A token is **not** protected by staying secret; a printed QR at the scorer's table never is. It is protected by what it can reach: `HT_Results_Service::matches_for()` is the single gate, and `save_score()` re-runs it via `get_match_for()` so a forged `match_id` in the POST cannot cross into another hall, another tournament, a placeholder match, or a match more than 30 minutes before throw-off. **Any new entry point must go through `get_match_for()`** — never trust the posted id.
 
 The page is deliberately JavaScript-free: sports halls have poor coverage, and a plain form either posts or shows an error. The PIN is carried in an HttpOnly cookie holding `hash_hmac(token|pin, wp_salt('auth'))`, so it never ends up in a URL or in browser history. No IP is logged — the token label already identifies the hall, and storing IPs would make this personal data for no operational gain.
+
+**A link is not valid forever** (1.15.2). `expires_on()` puts the last usable day at the tournament's `date_end` (or `date_start` when there is none) plus `VALID_DAYS_AFTER_END` (2); `expired()` compares that to today, and `find_token()` refuses an expired token like an unknown one. A tournament with no dates never expires — there is nothing to count from, and silently killing such a link would be worse than leaving it. `find_token()` reports *why* through a by-ref `$reason` (`unknown` / `blocked` / `expired`) so the public page can say "Turnier beendet" instead of "Link ungültig" without a second query; every caller that ignores `$reason` is still safe, because an unusable token is null either way. The old behaviour was found in a review: a link from a 2025 tournament still overwrote that tournament's scores in 2026.
+
+**The PIN must have at least `PIN_MIN_LEN` (6) digits** — `pin_problem()` is the single rule, used by `create_token()`, `set_pin()` and the admin form, and `create_token()` writes nothing when it complains. The length is what makes the attempt limit below actually hold: that limit reads a transient and writes it back as two steps, so simultaneous requests can slip past it, and a six-digit PIN makes that irrelevant instead of locking the counter. `pin_problem()` judges the **raw** input before digits are stripped, because stripping turns "Hallo" into no PIN at all and the link would go out looking protected. `set_pin()` changes the PIN without touching the token, which logs every device out by construction — the cookie proves `token|pin`.
 
 Two limits, both counted **per token in fixed windows** (the window is part of the transient key, so a count starts fresh instead of a re-set transient pushing its own expiry forward — the pre-1.15.1 rate limit did exactly that and promised "one minute" while locking for an hour): at most `RATE_LIMIT` (120) score writes per clock hour, and `PIN_MAX_FAILS` (10) wrong PINs per `PIN_WINDOW_MIN` (15) minutes via `check_pin()`. Per token rather than per device because no IP is stored; the accepted cost is that someone holding a link can block *new* PIN logins for one window, while devices that already carry the PIN cookie keep working. Both messages name the wall-clock time the window ends (`window_end()`). The PIN is stored in plain text on purpose — the printed sheet shows it next to the link.
 
@@ -136,6 +140,8 @@ Three hard rules (eligibility, availability, no overlap) and everything else is 
 
 `short_names()` is the single source of referee labels (surname only; first name added — for *all* of them — when a surname repeats in the tournament). Everything that prints a referee goes through it: frontend, schedule tab, inline editor.
 
+**The public page shows the label and nothing else.** Until 1.15.2 `render_schedule_table()` wrapped it in a `title` attribute carrying both full names, which published every referee's first name — youth referees included — on a page anyone can read. Do not add a tooltip, `aria-label` or data attribute with the full name back; the backend is where full names belong.
+
 **Availability semantics:** no rows at all = available throughout (the legacy and new-referee default); once any row exists the list is exhaustive and a day without a row is a day off. `handle_save_referee()` therefore *refuses* a submission with no day ticked instead of writing an empty list, which would silently mean the opposite.
 
 ### HT_Backup
@@ -183,6 +189,8 @@ Admin messages that carry text go through `flash()` — a per-user transient —
 `admin/views/tournament-edit.php` is a thin shell (~57 lines) that includes a partial per tab from `admin/views/tabs/`. Tab name maps via `str_replace('_', '-', $tab)`; `$tab` is `sanitize_key()`-ed in `page_tournament_edit()`, so no path traversal.
 
 Partials share the variables prepared by `HT_Admin::page_tournament_edit()` (`$tournament`, `$tid`, `$age_categories`, `$venues`, `$teams`, `$groups`, `$matches`, `$modes`, `$referees`, `$referee_acs`, `$referee_avail`, `$tournament_days`).
+
+**Form values are set with `.val()`, never spliced into an HTML string.** The inline schedule editor built its label input as `value="' + $('<div>').text(v).html() + '"`, and that escapes `<` and `&` but not the quote that ends the attribute — a `"` in *Bezeichnung* broke out of it. Build the element, then `.val()`.
 
 **Checkbox gotcha:** unchecked boxes submit nothing. The age-category venue list carries a hidden `venue_ids[]` with an empty value so clearing every hall actually clears the assignment.
 
@@ -240,6 +248,7 @@ Every `tools/sim/check_*.py` must end with `sys.exit(1 if fails else 0)` under `
 | `check_rest_wish.py`, `check_rest_spread.py` | the team rest wish (1.13.1); the bake-off that chose it over pure scoring is in `tools/analysis/rest_wish_strategies.py` and `rest_wish_floor.py` |
 | `check_tiebreak.py` | standings on real results: block boundary, circular tie, incomplete block |
 | `check_backup.py` | the backup round trip and its edge cases |
+| `check_results_service.py` | the results service's three rules: link expiry (boundaries, no-date case, month and year rollover), PIN minimum length, and "an empty goal field is not a zero" |
 
 Mirror any change to `find_slot` / `book` / `earliest_fit` in the relevant script and re-run. Two lessons are baked into these: build fixtures **with the same greedy placement** (hand-timed ones are invalid — with four teams on one court no ordering avoids back-to-back appearances), and measure **what the algorithm optimises** (`check_rest_spread.py` counts minutes below the wish, not "longest run", which never moves when every team plays every slot). When a run reports unplaced matches, **check capacity first** (`matches × (duration + changeover)` against `window × halls`); most "failures" have been over-subscribed test scenarios, not bugs.
 
@@ -260,6 +269,7 @@ End-to-end verification is manual in a WordPress install: copy the folder in, lo
 - **Tiebreaks (done, 1.14.0)** — `ht_tournaments.tiebreak`, head-to-head mini-table, note above every frontend table.
 - **Running-tournament edits (done, 1.15.0)** — manual matches with a group, revision notice, played pairings skipped on re-plan; tools moved into the repository.
 - **Hardening (done, 1.15.1)** — PIN attempt limit, fixed-window rate limit, CI (`php -l` 8.0–8.4 plus `tools/`), `tools/sim` split into asserting checks and `tools/analysis`.
+- **Hardening (done, 1.15.2)** — links expire two days after the tournament, six-digit PIN minimum with `set_pin()`, no full referee names in the frontend, empty goal fields no longer save as 0:0, label input built with `.val()`. All from a code review; see the results-service section.
 - **Next** — tests against the PHP itself (PHPUnit with the WordPress test suite), starting with `HT_Standings` and `HT_Results_Service`, which have the fewest WordPress dependencies.
 - **Stage 3** — `[ht_ablaufplan]` ships the **list** view (1.11.0); the time-grid view (rows = time, columns = halls) is still open.
 

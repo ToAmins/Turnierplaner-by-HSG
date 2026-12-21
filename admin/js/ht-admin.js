@@ -179,7 +179,13 @@
         $row.find('.ht-d-home').html(buildTeamSelect(acId, homeId));
         $row.find('.ht-d-away').html(buildAwaySelect(acId, awayId));
         $row.find('.ht-d-venue').html(buildVenueSelect(venueId));
-        $row.find('.ht-d-label').html('<input type="text" class="ht-e-field ht-e-label" value="' + $('<div>').text(label).html() + '" style="width:100px" placeholder="z.B. Finale">');
+        // Value via .val(), never spliced into the HTML: .text().html() escapes
+        // < and &, but not the quote that ends a value attribute.
+        $row.find('.ht-d-label').empty().append(
+            $('<input>', { type: 'text', 'class': 'ht-e-field ht-e-label', placeholder: 'z.B. Finale' })
+                .css('width', '100px')
+                .val(label)
+        );
 
         if (refNeed > 0) {
             var refHtml = buildRefereeSelect(acId, ref1, 'ht-e-ref1');

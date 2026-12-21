@@ -41,6 +41,32 @@
         </form>
 
         <h3>Links</h3>
+        <?php
+        $ht_valid_until = HT_Results_Service::expires_on($tournament);
+        $ht_is_over     = $ht_valid_until !== null && current_time('Y-m-d') > $ht_valid_until;
+        $ht_until_text  = $ht_valid_until ? date_i18n('j. F Y', strtotime($ht_valid_until)) : '';
+        ?>
+        <?php if ($ht_valid_until === null): ?>
+            <p class="description">
+                Dieses Turnier hat noch kein Datum – solange laufen die Links <strong>nicht ab</strong>.
+                Mit einem Datum in den Grunddaten enden sie von selbst
+                <?php echo (int)HT_Results_Service::VALID_DAYS_AFTER_END; ?> Tage nach dem letzten Turniertag.
+            </p>
+        <?php elseif ($ht_is_over): ?>
+            <div class="notice notice-info inline"><p>
+                <strong>Die Links sind abgelaufen</strong> – sie galten bis einschließlich
+                <?php echo esc_html($ht_until_text); ?>. Wer sie aufruft, sieht einen Hinweis statt der
+                Spiele. Ergebnisse lassen sich weiterhin hier im Backend korrigieren.
+            </p></div>
+        <?php else: ?>
+            <p class="description">
+                Alle Links dieses Turniers gelten <strong>bis einschließlich
+                <?php echo esc_html($ht_until_text); ?></strong>
+                (<?php echo (int)HT_Results_Service::VALID_DAYS_AFTER_END; ?> Tage nach dem letzten
+                Turniertag). Danach sind Korrekturen nur noch hier im Backend möglich – ein liegen
+                gebliebener Ausdruck im Hallenschrank taugt dann nicht mehr als Zugang.
+            </p>
+        <?php endif; ?>
         <?php if (empty($ht_tokens)): ?>
             <p>Noch keine Links angelegt.</p>
         <?php else: ?>
@@ -65,9 +91,26 @@
                     <td><?php echo $ht_t['venue_name']
                             ? esc_html($ht_t['venue_name'])
                             : '<span class="ht-pending">alle Hallen</span>'; ?></td>
-                    <td><?php echo $ht_t['pin'] !== ''
+                    <td>
+                        <?php echo $ht_t['pin'] !== ''
                             ? '<code>' . esc_html($ht_t['pin']) . '</code>'
-                            : '<span class="ht-pending">ohne</span>'; ?></td>
+                            : '<span class="ht-pending">ohne</span>'; ?>
+                        <?php if (HT_Results_Service::pin_weak($ht_t)): ?>
+                            <br><small class="ht-token-badge">zu kurz</small>
+                        <?php endif; ?>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+                              class="ht-pin-set">
+                            <?php wp_nonce_field('ht_set_pin'); ?>
+                            <input type="hidden" name="action" value="ht_set_pin">
+                            <input type="hidden" name="id" value="<?php echo (int)$ht_t['id']; ?>">
+                            <input type="hidden" name="tournament_id" value="<?php echo $tid; ?>">
+                            <input name="pin" type="text" inputmode="numeric" size="8" required
+                                   pattern="[0-9]{<?php echo (int)HT_Results_Service::PIN_MIN_LEN; ?>,8}"
+                                   maxlength="8" placeholder="neue PIN"
+                                   title="<?php echo (int)HT_Results_Service::PIN_MIN_LEN; ?> bis 8 Ziffern">
+                            <button type="submit" class="button button-small">Setzen</button>
+                        </form>
+                    </td>
                     <td>
                         <input type="text" class="ht-token-url" readonly
                                value="<?php echo esc_attr($ht_url); ?>"
@@ -138,11 +181,18 @@
                 <tr>
                     <th><label>PIN (optional)</label></th>
                     <td>
-                        <input name="pin" type="text" inputmode="numeric" pattern="[0-9]*"
-                               maxlength="8" class="small-text" placeholder="z.B. 4711">
+                        <input name="pin" type="text" inputmode="numeric"
+                               pattern="[0-9]{<?php echo (int)HT_Results_Service::PIN_MIN_LEN; ?>,8}"
+                               maxlength="8" class="small-text" placeholder="z.B. 418 207">
                         <p class="description">
-                            Nur Ziffern. Wird einmal je Gerät abgefragt und gilt dann bis zum Tagesende.
-                            Sinnvoll, falls der Link auch außerhalb der Halle kursieren könnte.
+                            Nur Ziffern, <strong>mindestens
+                            <?php echo (int)HT_Results_Service::PIN_MIN_LEN; ?></strong>. Wird einmal je
+                            Gerät abgefragt und gilt dann bis zum Tagesende. Sinnvoll, falls der Link auch
+                            außerhalb der Halle kursieren könnte.<br>
+                            Vierstellige PINs sind zu wenig: Falscheingaben werden zwar gezählt und nach
+                            zehn Versuchen für eine Viertelstunde gesperrt, aber dieser Zähler wird gelesen
+                            und geschrieben, nicht gesperrt – gleichzeitig eintreffende Anfragen kommen
+                            daran vorbei. Die Länge der PIN ist die Sicherung, die immer hält.
                         </p>
                     </td>
                 </tr>
@@ -176,6 +226,11 @@
             <p class="ht-aushang-foot">
                 Bei Problemen: Turnierleitung ansprechen. Ein falsch eingetragenes Ergebnis lässt sich
                 jederzeit korrigieren – einfach dasselbe Spiel erneut eintragen.
+                <?php if ($ht_valid_until): ?>
+                    <br>Dieser Zugang gilt bis einschließlich
+                    <strong><?php echo esc_html($ht_until_text); ?></strong>; danach bitte an die
+                    Turnierleitung wenden.
+                <?php endif; ?>
             </p>
             <p class="ht-aushang-qr">Platz für den QR-Code</p>
         </div>

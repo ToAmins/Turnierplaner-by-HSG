@@ -14,6 +14,9 @@ defined('ABSPATH') || exit;
  */
 class HT_Service_Page {
 
+    /** Shown when a goal field was left empty or holds something else. */
+    private const SCORE_HINT = 'Bitte beide Torzahlen eintragen – nur Ziffern.';
+
     public function __construct() {
         add_shortcode('ht_ergebnisdienst', [$this, 'render']);
         add_action('wp_enqueue_scripts', [$this, 'enqueue']);
@@ -26,12 +29,11 @@ class HT_Service_Page {
     public function render($atts = []): string {
         wp_enqueue_style('ht-service');
 
-        $token = HT_Results_Service::find_token((string)($_REQUEST['t'] ?? ''));
+        $reason = '';
+        $token  = HT_Results_Service::find_token((string)($_REQUEST['t'] ?? ''), $reason);
         if (!$token) {
-            return $this->shell(
-                'Link ungültig',
-                '<p>Dieser Ergebnis-Link ist nicht (mehr) gültig. Bitte bei der Turnierleitung melden.</p>'
-            );
+            [$title, $body] = $this->dead_link($reason);
+            return $this->shell($title, $body);
         }
 
         $tournament = HT_Database::get_tournament((int)$token['tournament_id']);
@@ -54,13 +56,17 @@ class HT_Service_Page {
 
         if ($action === 'save') {
             $match_id = (int)($_POST['match_id'] ?? 0);
-            $home     = (int)($_POST['home_score'] ?? -1);
-            $away     = (int)($_POST['away_score'] ?? -1);
+            $home     = $this->score('home_score');
+            $away     = $this->score('away_score');
 
-            $error = HT_Results_Service::save_score($token, $match_id, $home, $away);
-            $notice = $error === ''
-                ? $this->note('ok', 'Ergebnis gespeichert: <strong>' . esc_html("$home : $away") . '</strong>')
-                : $this->note('bad', esc_html($error));
+            if ($home === null || $away === null) {
+                $notice = $this->note('bad', self::SCORE_HINT);
+            } else {
+                $error  = HT_Results_Service::save_score($token, $match_id, $home, $away);
+                $notice = $error === ''
+                    ? $this->note('ok', 'Ergebnis gespeichert: <strong>' . esc_html("$home : $away") . '</strong>')
+                    : $this->note('bad', esc_html($error));
+            }
         }
 
         return $this->list_view($token, $tournament, $notice);
@@ -108,13 +114,12 @@ class HT_Service_Page {
 
     private function confirm_form(array $token, array $tournament): string {
         $match_id = (int)($_POST['match_id'] ?? 0);
-        $home     = (int)($_POST['home_score'] ?? -1);
-        $away     = (int)($_POST['away_score'] ?? -1);
+        $home     = $this->score('home_score');
+        $away     = $this->score('away_score');
 
         $match = HT_Results_Service::get_match_for($token, $match_id);
-        if (!$match || $home < 0 || $away < 0) {
-            return $this->list_view($token, $tournament,
-                $this->note('bad', 'Bitte beide Torzahlen eingeben.'));
+        if (!$match || $home === null || $away === null) {
+            return $this->list_view($token, $tournament, $this->note('bad', self::SCORE_HINT));
         }
 
         $winner = $home === $away
@@ -204,6 +209,37 @@ class HT_Service_Page {
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * A goal count from the form, or null when the field was empty or holds
+     * something that is not a number.
+     *
+     * `(int)''` is 0, so an empty field used to sail through as a typed zero:
+     * the confirmation showed "0 : 0" and saving it looked like a deliberate
+     * entry. An unsubmitted result must stay unsubmitted.
+     */
+    private function score(string $key): ?int {
+        $raw = trim((string)($_POST[$key] ?? ''));
+        if ($raw === '' || !ctype_digit($raw)) return null;
+        return (int)$raw;
+    }
+
+    /** Title and text for a link that does not (or no longer) work. */
+    private function dead_link(string $reason): array {
+        if ($reason === 'expired') {
+            return ['Turnier beendet',
+                '<p>Dieses Turnier ist vorbei – der Ergebnis-Link gilt nur bis '
+                . HT_Results_Service::VALID_DAYS_AFTER_END . ' Tage danach.</p>'
+                . '<p>Korrekturen trägt die Turnierleitung jetzt direkt in WordPress ein.</p>'];
+        }
+        if ($reason === 'blocked') {
+            return ['Link gesperrt',
+                '<p>Dieser Ergebnis-Link wurde von der Turnierleitung gesperrt. '
+                . 'Bitte dort melden.</p>'];
+        }
+        return ['Link ungültig',
+            '<p>Dieser Ergebnis-Link ist nicht (mehr) gültig. Bitte bei der Turnierleitung melden.</p>'];
+    }
 
     private function hidden(array $token): string {
         return '<input type="hidden" name="t" value="' . esc_attr($token['token']) . '">';

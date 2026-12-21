@@ -461,10 +461,12 @@ class HT_Shortcodes {
             echo '<td class="ht-team-col">' . $away_logo . ($away_name ? ($is_ph_away ? '<em>'.esc_html($away_name).'</em>' : esc_html($away_name)) : '—') . '</td>';
             echo '<td>' . esc_html($m['venue_name'] ?? '—') . '</td>';
             if ($show_refs) {
+                // Surname only, and nothing more: the full name used to sit in a
+                // title attribute, which published every referee's first name —
+                // youth referees included — on a page anyone can read.
                 $label = HT_Referees::label_for_match($m, $short);
-                $full  = trim(($m['referee_1_name'] ?? '') . ' / ' . ($m['referee_2_name'] ?? ''), ' /');
                 echo '<td class="ht-ref-col">' . ($label !== ''
-                    ? '<span title="' . esc_attr($full) . '">' . esc_html($label) . '</span>'
+                    ? esc_html($label)
                     : '<span class="ht-pending">—</span>') . '</td>';
             }
             echo '</tr>';
